@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MerendaControl | IFMS - Campus Coxim</title>
+
+  <!-- CONFIGURAÇÃO PWA (INSTALAÇÃO NO ANDROID, IPHONE E PC) -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Merenda IFMS" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3081/3081840.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +38,28 @@
 
   <!-- TOAST DE NOTIFICAÇÃO -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MODAL INSTRUÇÕES DE INSTALAÇÃO NO IPHONE (IOS) -->
+  <div id="ios-install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-extrabold text-slate-900">Instalar no iPhone / iPad</h3>
+        <button type="button" id="close-ios-modal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm text-slate-600">
+        <p>Para instalar o aplicativo na tela inicial do seu iPhone:</p>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs font-medium text-slate-700">
+          <p><strong>1.</strong> Abra este link no navegador <strong>Safari</strong>.</p>
+          <p><strong>2.</strong> Toque no botão <strong>Compartilhar</strong> (ícone de quadrado com seta para cima na barra inferior).</p>
+          <p><strong>3.</strong> Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.</p>
+          <p><strong>4.</strong> Toque em <strong>Adicionar</strong> no canto superior direito.</p>
+        </div>
+      </div>
+      <button type="button" id="ok-ios-modal" class="mt-5 w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-sm">Entendi</button>
+    </div>
+  </div>
 
   <!-- MODAL DE EDIÇÃO DE ITEM (GESTOR / FISCAL) -->
   <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
@@ -174,6 +205,14 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
+        </button>
+
+        <!-- BOTÃO INSTALAR APLICATIVO (PWA) -->
+        <button type="button" id="btn-install-pwa" class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 font-bold text-xs transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Instalar Aplicativo no Dispositivo</span>
         </button>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-center gap-2 text-[11px] text-slate-500">
@@ -624,13 +663,60 @@
     </main>
   </div>
 
+  <!-- REGISTRO DO SERVICE WORKER E INSTALAÇÃO PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('btn-install-pwa');
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    const isInStandaloneMode = ('standalone' in window.navigator && window.navigator.standalone) || window.matchMedia('(display-mode: standalone)').matches;
+
+    if (isIos && !isInStandaloneMode && installBtn) {
+      installBtn.classList.remove('hidden');
+      installBtn.addEventListener('click', () => {
+        document.getElementById('ios-install-modal').classList.remove('hidden');
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn && !isInStandaloneMode) {
+        installBtn.classList.remove('hidden');
+      }
+    });
+
+    if (installBtn && !isIos) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.add('hidden');
+        }
+        deferredPrompt = null;
+      });
+    }
+
+    document.getElementById('close-ios-modal')?.addEventListener('click', () => {
+      document.getElementById('ios-install-modal').classList.add('hidden');
+    });
+    document.getElementById('ok-ios-modal')?.addEventListener('click', () => {
+      document.getElementById('ios-install-modal').classList.add('hidden');
+    });
+  </script>
+
   <!-- FIREBASE & LÓGICA DO SISTEMA -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // CHAVES DO PROJETO merendaifmscx JÁ CONFIGURADAS
     const firebaseConfig = {
       apiKey: "AIzaSyDdKPKQzMKqdqXSTqr1u3YUMU-f1AvKXE4",
       authDomain: "merendaifmscx.firebaseapp.com",
@@ -644,7 +730,6 @@
     const appId = 'ifms-coxim-merenda';
     const LOCAL_BACKUP_KEY = 'merendacontrol_coxim_backup_v3';
 
-    // DADOS INICIAIS DE EXEMPLO (CAMPUS COXIM - APENAS LANCHE DA MANHÃ E TARDE)
     const INITIAL_STATE = {
       passwords: {
         merendeira: 'cozinha123',
@@ -776,7 +861,6 @@
       }
     }
 
-    // UTILITÁRIOS DE FORMATAÇÃO
     function formatNumber(n) {
       const num = Number(n) || 0;
       return num % 1 === 0 ? num.toString() : num.toFixed(2).replace('.', ',').replace(/,00$/, '').replace(/(\,\d)0$/, '$1');
@@ -813,7 +897,6 @@
       }, 3200);
     }
 
-    // LOGIN E NAVEGAÇÃO
     document.getElementById('toggle-pwd-btn').addEventListener('click', () => {
       const input = document.getElementById('login-password');
       input.type = input.type === 'password' ? 'text' : 'password';
@@ -891,7 +974,6 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // RENDERIZAÇÃO GERAL
     function renderAll() {
       renderStats();
       renderStockTable();
@@ -1068,7 +1150,6 @@
       document.getElementById('cfg-pwd-gestor').value = state.passwords.gestor || '';
     }
 
-    // INTERAÇÕES DO FORMULÁRIO DE CONSUMO (MERENDEIRA)
     function updateConsumoPreview() {
       const itemId = document.getElementById('consumo-item').value;
       const qty = parseFloat(document.getElementById('consumo-qty').value);
@@ -1139,7 +1220,6 @@
       showToast(`Uso de ${item.name} (${meal}) registrado!`);
     });
 
-    // INTERAÇÕES DE ENTRADA E CADASTRO (GESTOR)
     function updateEntradaPreview() {
       const itemId = document.getElementById('entrada-item').value;
       const qty = parseFloat(document.getElementById('entrada-qty').value);
@@ -1240,7 +1320,6 @@
       showToast(`"${name}" cadastrado no catálogo!`);
     });
 
-    // MODAL DE EDIÇÃO DE ALIMENTO
     window.openEditModal = function(itemId) {
       const item = (state.items || []).find(i => i.id === itemId);
       if (!item) return;
@@ -1312,7 +1391,6 @@
       showToast('Item removido do catálogo.', 'warn');
     });
 
-    // FILTROS E EXPORTAÇÃO
     document.getElementById('search-stock').addEventListener('input', renderStockTable);
     document.getElementById('filter-category').addEventListener('change', renderStockTable);
     document.getElementById('filter-mov-type').addEventListener('change', renderHistoryTable);
@@ -1342,7 +1420,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // CONFIGURAÇÕES E RESET
     document.getElementById('form-passwords').addEventListener('submit', async (e) => {
       e.preventDefault();
       const pwdMer = document.getElementById('cfg-pwd-merendeira').value.trim();
@@ -1378,7 +1455,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // INICIALIZAR
     initCloud();
   </script>
 </body>
