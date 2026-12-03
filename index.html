@@ -3,168 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MerendaControl - IFMS Campus Coxim</title>
-  <!-- Tailwind CSS -->
+  <title>MerendaControl | IFMS - Campus Coxim</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Nunito -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Nunito', 'sans-serif'],
-          },
-          colors: {
-            leaf: '#16a34a',
-            carrot: '#ea580c',
-            corn: '#eab308',
-            cream: '#fafaf5',
-          }
-        }
-      }
-    }
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      background-color: #fafaf5;
-      color: #1e293b;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8faf8;
     }
     .food-pattern {
-      background-color: #fafaf5;
-      background-image: radial-gradient(#16a34a16 1.5px, transparent 1.5px), radial-gradient(#ea580c14 1.5px, #fafaf5 1.5px);
-      background-size: 38px 38px;
-      background-position: 0 0, 19px 19px;
+      background-color: #14532d;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
     }
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; }
-      .print-only { display: block !important; }
+      .print-full { width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
     }
   </style>
 </head>
-<body class="food-pattern min-h-screen flex flex-col antialiased selection:bg-green-200 selection:text-green-900">
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950">
 
-  <!-- TOAST CONTAINER -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- CUSTOM CONFIRMATION MODAL -->
-  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
-      <div class="flex items-center gap-3 mb-3">
-        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-        </div>
+  <!-- MODAL DE EDIÇÃO DE ITEM (GESTOR / FISCAL) -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
         <div>
-          <h3 id="confirm-title" class="font-display font-bold text-lg text-slate-800">Confirmar ação</h3>
-          <p id="confirm-subtitle" class="text-xs text-slate-500">Verifique antes de continuar</p>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Edição de Estoque</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Editar Alimento</h3>
         </div>
-      </div>
-      <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
-      <div class="flex justify-end gap-3">
-        <button type="button" id="confirm-cancel-btn" class="px-4 py-2.5 rounded-2xl font-semibold text-sm text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
-          Cancelar
-        </button>
-        <button type="button" id="confirm-ok-btn" class="px-5 py-2.5 rounded-2xl font-bold text-sm text-white bg-red-600 hover:bg-red-700 shadow-sm transition">
-          Confirmar
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- EDIT ITEM MODAL (FISCAL / GESTOR) -->
-  <div id="edit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-            <i data-lucide="pencil" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="font-display font-extrabold text-lg text-slate-800">Editar Alimento</h3>
-            <p class="text-xs text-slate-500">Altere dados, ajuste o saldo ou exclua o item</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeEditModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" id="close-edit-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form id="form-edit-item" class="space-y-4">
+      <form id="form-edit-item" class="mt-5 space-y-4">
         <input type="hidden" id="edit-item-id" />
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nome do Alimento *</label>
-          <input type="text" id="edit-item-name" required
-            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white" />
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Nome do Alimento</label>
+          <input type="text" id="edit-item-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categoria *</label>
-            <select id="edit-item-category" required
-              class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white">
-              <option value="Grãos & Cereais">🌾 Grãos & Cereais</option>
-              <option value="Carnes & Proteínas">🍗 Carnes & Proteínas</option>
-              <option value="Hortifrúti & Frutas">🍌 Hortifrúti & Frutas</option>
-              <option value="Laticínios">🥛 Laticínios</option>
-              <option value="Massas">🍝 Massas</option>
-              <option value="Mercearia">🫒 Mercearia</option>
-              <option value="Panificação">🍞 Panificação</option>
-              <option value="Outros">📦 Outros</option>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Categoria</label>
+            <select id="edit-item-category" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium">
+              <option value="Grãos & Cereais">Grãos & Cereais</option>
+              <option value="Carnes & Proteínas">Carnes & Proteínas</option>
+              <option value="Hortifrúti & Frutas">Hortifrúti & Frutas</option>
+              <option value="Laticínios & Frios">Laticínios & Frios</option>
+              <option value="Padaria & Massas">Padaria & Massas</option>
+              <option value="Óleos, Temperos & Outros">Óleos, Temperos & Outros</option>
             </select>
           </div>
-
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Medida Base *</label>
-            <input type="text" id="edit-item-measure" required placeholder="Ex: 1 kg, 1 L, 1 un"
-              oninput="updateEditModalPreview()"
-              class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Medida Base (1 un)</label>
+            <select id="edit-item-unit" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium">
+              <option value="1 kg">1 kg (Pacote / Quilo)</option>
+              <option value="1 L">1 L (Caixa / Litro)</option>
+              <option value="500 g">500 g (Pacote)</option>
+              <option value="900 ml">900 ml (Frasco)</option>
+              <option value="1 un">1 un (Unidade / Fruta)</option>
+              <option value="1 dz">1 dz (Dúzia)</option>
+              <option value="1 cx">1 cx (Caixa)</option>
+            </select>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Quantidade Atual (un) *</label>
-            <input type="number" id="edit-item-qty" step="0.01" min="0" required
-              oninput="updateEditModalPreview()"
-              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Estoque Atual (un)</label>
+            <input type="number" step="0.01" min="0" id="edit-item-qty" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-bold" />
           </div>
-
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Alerta Mínimo (un) *</label>
-            <input type="number" id="edit-item-min" step="0.01" min="0" required
-              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Alerta Mínimo (un)</label>
+            <input type="number" step="0.01" min="0" id="edit-item-min" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-bold" />
           </div>
         </div>
 
-        <div id="edit-item-preview" class="p-3 rounded-2xl bg-green-50 border border-green-200 text-xs font-semibold text-green-900">
-          Equivalência: 0 un
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <button type="button" onclick="deleteItemFromModal()"
-            class="px-4 py-2.5 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-            <span>Excluir Item</span>
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+          <button type="button" id="btn-delete-item" class="px-4 py-2.5 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 transition">
+            Excluir Item
           </button>
-
-          <div class="flex gap-2 justify-end">
-            <button type="button" onclick="closeEditModal()"
-              class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-cancel-edit" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
               Cancelar
             </button>
-            <button type="submit"
-              class="px-5 py-2.5 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-1.5">
-              <i data-lucide="check" class="w-4 h-4"></i>
-              <span>Salvar Alterações</span>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-700/20 transition">
+              Salvar Alterações
             </button>
           </div>
         </div>
@@ -172,2069 +105,1281 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- VIEW 1: LOGIN SCREEN                                                  -->
-  <!-- ===================================================================== -->
-  <div id="login-view" class="flex-1 flex items-center justify-center p-4 sm:p-6">
-    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-green-100 overflow-hidden">
-      <!-- Header Banner -->
-      <div class="bg-gradient-to-br from-green-600 via-green-600 to-emerald-600 p-6 sm:p-8 text-white relative overflow-hidden">
-        <div class="relative z-10 flex items-center justify-between gap-3 mb-3">
-          <div class="flex items-center gap-3.5">
-            <div class="p-3 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shadow-inner border border-white/30">
-              🥗
-            </div>
-            <div>
-              <span class="inline-block px-2.5 py-0.5 rounded-full bg-yellow-400 text-green-950 font-extrabold text-[11px] uppercase tracking-wider mb-1">
-                IFMS • Alimentação Escolar
-              </span>
-              <h1 class="font-display font-extrabold text-2xl leading-tight">MerendaControl</h1>
-            </div>
-          </div>
+  <!-- TELA DE LOGIN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 food-pattern">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-100">
+      <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-lime-700 p-7 text-white text-center relative">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm mb-3 shadow-inner border border-white/20">
+          <svg class="w-9 h-9 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
         </div>
-        <p class="relative z-10 text-green-50 text-sm">
-          Controle de estoque sincronizado em tempo real para a cozinha e fiscalização.
-        </p>
-        <div class="mt-3 relative z-10">
-          <span id="login-cloud-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15 text-white border border-white/25">
-            <span class="w-2 h-2 rounded-full bg-yellow-300 animate-pulse"></span> Conectando à nuvem...
-          </span>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/20 text-amber-200 text-xs font-semibold tracking-wide uppercase mb-2">
+          <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          IFMS • Campus Coxim
         </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">MerendaControl</h1>
+        <p class="text-emerald-100 text-sm mt-1">Controle de Estoque da Alimentação Escolar</p>
       </div>
 
-      <!-- Login Form -->
-      <div class="p-6 sm:p-8">
-        <form id="login-form" class="space-y-5">
-          <!-- Fixed Campus Badge -->
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-              Unidade Escolar
+      <form id="login-form" class="p-7 space-y-5">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Selecione seu Perfil de Acesso</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="merendeira" class="peer sr-only" checked />
+              <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 transition-all text-center">
+                <div class="w-9 h-9 mx-auto mb-1.5 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <div class="font-bold text-sm text-slate-800">Merendeira</div>
+                <div class="text-[11px] text-slate-500">Registrar Consumo</div>
+              </div>
             </label>
-            <div class="w-full px-4 py-3 rounded-2xl bg-green-50 border border-green-200 text-green-900 font-bold text-sm flex items-center gap-2.5">
-              <i data-lucide="map-pin" class="w-4 h-4 text-orange-600 shrink-0"></i>
-              <span>IFMS - Campus Coxim</span>
-            </div>
-          </div>
 
-          <!-- Two-Tier Profile Selector -->
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-              Selecione seu Perfil
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="gestor" class="peer sr-only" />
+              <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 transition-all text-center">
+                <div class="w-9 h-9 mx-auto mb-1.5 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <div class="font-bold text-sm text-slate-800">Fiscal / Gestor</div>
+                <div class="text-[11px] text-slate-500">Controle & Cadastro</div>
+              </div>
             </label>
-            <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-slate-100 rounded-2xl">
-              <button type="button" id="role-btn-cozinha" onclick="selectLoginRole('cozinha')"
-                class="flex flex-col items-center justify-center py-3 px-3 rounded-xl text-sm font-bold transition shadow-sm bg-white text-green-600 border border-green-200">
-                <span class="text-xl mb-1">👩‍🍳</span>
-                <span>Merendeira</span>
-                <span class="text-[10px] font-medium text-slate-400">Cozinha</span>
-              </button>
-              <button type="button" id="role-btn-gestor" onclick="selectLoginRole('gestor')"
-                class="flex flex-col items-center justify-center py-3 px-3 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-                <span class="text-xl mb-1">📋</span>
-                <span>Fiscal / Gestor</span>
-                <span class="text-[10px] font-medium text-slate-400">Controle Total</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Password Input -->
-          <div>
-            <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-              Senha de Acesso
-            </label>
-            <div class="relative">
-              <input type="password" id="login-password" required placeholder="Digite a senha do perfil..."
-                class="w-full pl-4 pr-12 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition" />
-              <button type="button" id="toggle-login-pass" onclick="togglePasswordVisibility()"
-                aria-label="Mostrar ou ocultar senha"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-2 rounded-xl">
-                <i data-lucide="eye" class="w-4 h-4"></i>
-              </button>
-            </div>
-            <p id="login-error" class="hidden text-xs font-semibold text-red-600 mt-2 flex items-center gap-1.5">
-              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-              <span>Senha incorreta para o perfil selecionado.</span>
-            </p>
-          </div>
-
-          <button type="submit"
-            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-display font-bold text-base shadow-lg shadow-green-600/20 transition flex items-center justify-center gap-2">
-            <span>Entrar no Sistema</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </form>
-
-        <!-- Quick Fill Helper -->
-        <div class="mt-6 pt-5 border-t border-slate-100">
-          <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-600"></i> Acesso Rápido
-              </span>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-yellow-300/80 text-amber-950">Toque p/ preencher</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <button type="button" onclick="quickFillLogin('cozinha')"
-                class="text-left p-2.5 rounded-xl bg-white hover:bg-green-50 border border-amber-200 transition group">
-                <div class="font-bold text-slate-700 group-hover:text-green-600">👩‍🍳 Merendeira</div>
-                <div class="text-slate-500 font-mono text-[11px]" id="hint-pass-cozinha">cozinha123</div>
-              </button>
-              <button type="button" onclick="quickFillLogin('gestor')"
-                class="text-left p-2.5 rounded-xl bg-white hover:bg-orange-50 border border-amber-200 transition group">
-                <div class="font-bold text-slate-700 group-hover:text-orange-600">📋 Fiscal / Gestor</div>
-                <div class="text-slate-500 font-mono text-[11px]" id="hint-pass-gestor">gestor2026</div>
-              </button>
-            </div>
           </div>
         </div>
-      </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Senha de Acesso</label>
+          <div class="relative">
+            <input type="password" id="login-password" required placeholder="Digite a senha do perfil"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm font-medium pr-11" />
+            <button type="button" id="toggle-pwd-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p id="login-error" class="hidden text-xs font-semibold text-red-600 mt-1.5">Senha incorreta para este perfil.</p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2">
+          <span>Entrar no Sistema</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-center gap-2 text-[11px] text-slate-500">
+          <span id="login-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="login-cloud-text">Conectando à nuvem...</span>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- VIEW 2: MAIN APPLICATION DASHBOARD                                    -->
-  <!-- ===================================================================== -->
-  <div id="app-view" class="hidden flex-1 flex flex-col">
-
-    <!-- TOP HEADER -->
-    <header class="bg-white border-b border-green-100 sticky top-0 z-30 shadow-sm no-print">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-green-600 to-emerald-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
-            🥗
+  <!-- PAINEL PRINCIPAL -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col">
+    <!-- TOPBAR -->
+    <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center font-extrabold shadow-sm">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
           </div>
-          <div class="min-w-0">
+          <div>
             <div class="flex items-center gap-2">
-              <h1 class="font-display font-extrabold text-lg text-slate-800 truncate">MerendaControl</h1>
-              <span id="header-role-badge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+              <span class="font-extrabold text-base sm:text-lg tracking-tight leading-none">MerendaControl</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-800 text-amber-300 border border-emerald-700">
+                IFMS - Campus Coxim
+              </span>
             </div>
-            <div class="flex items-center gap-1.5 text-xs text-slate-600 font-semibold">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-orange-600"></i>
-              <span class="truncate">IFMS - Campus Coxim</span>
-            </div>
+            <p class="text-[11px] text-emerald-200 mt-0.5">Gestão de Estoque da Alimentação Escolar</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
-          <!-- Sync Status Badge -->
-          <span id="header-sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-            <span class="hidden md:inline">Sincronizando...</span>
-          </span>
+          <!-- STATUS NUVEM -->
+          <div id="cloud-badge" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/60 border border-emerald-700/80 text-emerald-200">
+            <span id="cloud-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="cloud-label">Nuvem Sincronizada</span>
+          </div>
 
-          <span id="mobile-role-badge" class="sm:hidden inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold"></span>
+          <!-- PERFIL ATIVO -->
+          <div id="role-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-400/30">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="role-label">Perfil</span>
+          </div>
 
-          <button type="button" onclick="logout()"
-            class="px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
+          <button id="logout-btn" class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-red-600/90 text-xs font-bold text-white transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
             <span class="hidden sm:inline">Sair</span>
           </button>
         </div>
       </div>
-
-      <!-- NAVIGATION TABS -->
-      <nav class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1.5 overflow-x-auto pb-2.5 pt-1" id="main-nav-tabs">
-        <!-- Populated dynamically -->
-      </nav>
     </header>
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- NAVEGAÇÃO POR ABAS -->
+    <div class="bg-white border-b border-slate-200 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 py-2" id="nav-tabs">
+        <!-- ESTOQUE ATUAL (SOMENTE GESTOR) -->
+        <button data-tab="estoque" data-role="gestor" class="tab-btn gestor-only hidden px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition bg-emerald-50 text-emerald-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          Estoque Atual
+        </button>
 
-      <!-- Print Header -->
-      <div class="hidden print-only mb-6 border-b-2 border-green-600 pb-4">
-        <h1 class="text-2xl font-bold text-slate-900">IFMS - Campus Coxim • Controle de Estoque da Merenda Escolar</h1>
-        <p class="text-sm text-slate-600" id="print-meta-info"></p>
+        <!-- CONSUMO DIÁRIO (MERENDEIRA E GESTOR) -->
+        <button data-tab="consumo" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Registrar Consumo
+        </button>
+
+        <!-- ENTRADAS & CADASTRO (SOMENTE GESTOR) -->
+        <button data-tab="entradas" data-role="gestor" class="tab-btn gestor-only hidden px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Entradas & Cadastro
+        </button>
+
+        <!-- RELATÓRIOS & HISTÓRICO (SOMENTE GESTOR) -->
+        <button data-tab="historico" data-role="gestor" class="tab-btn gestor-only hidden px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Histórico & Relatórios
+        </button>
+
+        <!-- CONFIGURAÇÕES (SOMENTE GESTOR) -->
+        <button data-tab="config" data-role="gestor" class="tab-btn gestor-only hidden px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          Configurações
+        </button>
       </div>
+    </div>
 
-      <!-- KPI SUMMARY CARDS -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
-        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-green-100 shadow-sm flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center shrink-0">
-            <i data-lucide="shopping-basket" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500">Alimentos Cadastrados</p>
-            <p id="kpi-total-items" class="font-display font-extrabold text-2xl text-slate-800">0</p>
-          </div>
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- CARDS RESUMO (SOMENTE GESTOR) -->
+      <section id="gestor-summary-cards" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Alimentos Cadastrados</div>
+          <div id="stat-total-items" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">0</div>
+          <div class="text-xs text-emerald-700 font-medium mt-1">Catálogo Campus Coxim</div>
         </div>
-
-        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-emerald-100 shadow-sm flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <i data-lucide="layers" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500">Unidades em Estoque</p>
-            <p id="kpi-total-units" class="font-display font-extrabold text-2xl text-emerald-700">0</p>
-          </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Estoque Baixo / Crítico</div>
+          <div id="stat-low-items" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
+          <div class="text-xs text-slate-500 font-medium mt-1">Abaixo do mínimo definido</div>
         </div>
-
-        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-yellow-200 shadow-sm flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-yellow-100 text-amber-700 flex items-center justify-center shrink-0">
-            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500">Estoque Baixo / Zerado</p>
-            <p id="kpi-low-stock" class="font-display font-extrabold text-2xl text-amber-600">0</p>
-          </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Baixas Hoje (Cozinha)</div>
+          <div id="stat-today-out" class="text-2xl sm:text-3xl font-extrabold text-orange-600 mt-1">0</div>
+          <div class="text-xs text-slate-500 font-medium mt-1">Registros de consumo hoje</div>
         </div>
-
-        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 shadow-sm flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-            <i data-lucide="activity" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500">Movimentações Hoje</p>
-            <p id="kpi-mov-today" class="font-display font-extrabold text-2xl text-orange-600">0</p>
-          </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Entradas no Mês</div>
+          <div id="stat-month-in" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0</div>
+          <div class="text-xs text-slate-500 font-medium mt-1">Recebimentos registrados</div>
         </div>
-      </div>
+      </section>
 
-      <!-- ================================================================= -->
-      <!-- TAB 1: ESTOQUE ATUAL (Both Roles)                                 -->
-      <!-- ================================================================= -->
-      <section id="tab-estoque" class="tab-section space-y-6">
-
-        <!-- Role Welcome / Action Banner -->
-        <div id="role-action-banner" class="no-print"></div>
-
-        <!-- Search & Filters -->
-        <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between no-print">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" id="search-stock" oninput="renderStockTable()" placeholder="Buscar alimento (ex: Arroz, Feijão, Banana, Leite)..."
-              class="w-full pl-11 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition" />
-          </div>
-          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
-            <select id="filter-category" onchange="renderStockTable()"
-              class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-green-600">
-              <option value="ALL">Todas as Categorias</option>
-              <option value="Grãos & Cereais">🌾 Grãos & Cereais</option>
-              <option value="Carnes & Proteínas">🍗 Carnes & Proteínas</option>
-              <option value="Hortifrúti & Frutas">🍌 Hortifrúti & Frutas</option>
-              <option value="Laticínios">🥛 Laticínios</option>
-              <option value="Massas">🍝 Massas</option>
-              <option value="Mercearia">🫒 Mercearia</option>
-              <option value="Panificação">🍞 Panificação</option>
-              <option value="Outros">📦 Outros</option>
-            </select>
-
-            <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-bold text-amber-900 cursor-pointer select-none hover:bg-amber-100/80 transition">
-              <input type="checkbox" id="filter-only-low" onchange="renderStockTable()" class="rounded text-amber-600 focus:ring-amber-500 w-4 h-4" />
-              <span>⚠️ Somente estoque baixo</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Stock Table -->
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h2 class="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
-              <i data-lucide="warehouse" class="w-5 h-5 text-green-600"></i>
-              <span>Dispensa • Saldo em Tempo Real</span>
-            </h2>
-            <span id="stock-count-label" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">0 itens</span>
+      <!-- ABA 1: ESTOQUE ATUAL (SOMENTE GESTOR) -->
+      <section id="tab-estoque" class="tab-panel hidden space-y-4">
+        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800">Estoque Disponível • IFMS Campus Coxim</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Controle por unidades de embalagem (1 kg, 1 L, 500 g, 1 un) com equivalência total.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative">
+                <input type="text" id="search-stock" placeholder="Buscar alimento..." class="w-full sm:w-60 pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none" />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </div>
+              <select id="filter-category" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:border-emerald-600 outline-none font-medium text-slate-700">
+                <option value="ALL">Todas as Categorias</option>
+                <option value="Grãos & Cereais">Grãos & Cereais</option>
+                <option value="Carnes & Proteínas">Carnes & Proteínas</option>
+                <option value="Hortifrúti & Frutas">Hortifrúti & Frutas</option>
+                <option value="Laticínios & Frios">Laticínios & Frios</option>
+                <option value="Padaria & Massas">Padaria & Massas</option>
+                <option value="Óleos, Temperos & Outros">Óleos, Temperos & Outros</option>
+              </select>
+            </div>
           </div>
 
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto mt-4">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
-                  <th class="py-3.5 px-6 font-bold">Alimento</th>
-                  <th class="py-3.5 px-4 font-bold">Medida Base</th>
-                  <th class="py-3.5 px-4 font-bold">Saldo & Equivalência</th>
-                  <th class="py-3.5 px-4 font-bold hidden md:table-cell">Nível</th>
-                  <th class="py-3.5 px-4 font-bold text-center">Status</th>
-                  <th class="py-3.5 px-6 font-bold text-right no-print">Ações</th>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <th class="py-3 px-3">Alimento (Embalagem)</th>
+                  <th class="py-3 px-3">Categoria</th>
+                  <th class="py-3 px-3">Saldo em Estoque</th>
+                  <th class="py-3 px-3">Equivalência Total</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right no-print">Ações</th>
                 </tr>
               </thead>
               <tbody id="stock-table-body" class="divide-y divide-slate-100 text-sm">
-                <!-- Populated dynamically -->
+                <!-- Preenchido via JS -->
               </tbody>
             </table>
           </div>
 
-          <div id="empty-stock-state" class="hidden py-12 px-6 text-center">
-            <div class="w-16 h-16 rounded-3xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-              <i data-lucide="package-open" class="w-8 h-8"></i>
+          <div id="empty-stock-state" class="hidden text-center py-12">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
             </div>
-            <h3 class="font-display font-bold text-slate-700 text-base">Nenhum alimento encontrado</h3>
-            <p class="text-xs text-slate-500 mt-1">Ajuste os filtros ou peça ao Fiscal/Gestor para cadastrar novos itens.</p>
+            <p class="text-sm font-bold text-slate-700">Nenhum alimento encontrado</p>
+            <p class="text-xs text-slate-500 mt-1">Cadastre novos itens na aba "Entradas & Cadastro" ou ajuste os filtros.</p>
           </div>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- TAB 2: REGISTRAR USO (COZINHA)                                    -->
-      <!-- ================================================================= -->
-      <section id="tab-consumo" class="tab-section hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-          <!-- Left: Kitchen Usage Form -->
-          <div class="lg:col-span-5 bg-white rounded-3xl border border-orange-100 shadow-sm p-6">
-            <div class="flex items-center gap-3 mb-5">
-              <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-                <i data-lucide="flame" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <h2 class="font-display font-extrabold text-lg text-slate-800">Registrar Uso (Cozinha)</h2>
-                <p class="text-xs text-slate-500">Desconte aos poucos o que foi utilizado no preparo</p>
-              </div>
+      <!-- ABA 2: REGISTRAR CONSUMO (MERENDEIRA E GESTOR) -->
+      <section id="tab-consumo" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
-
-            <form id="form-consumo" class="space-y-4">
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Alimento Utilizado *
-                </label>
-                <select id="consumo-item-select" required onchange="updateConsumoPreview()"
-                  class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-600 focus:bg-white">
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Refeição / Turno *
-                </label>
-                <select id="consumo-meal" required
-                  class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-600 focus:bg-white">
-                  <option value="Lanche da Manhã">☕ Lanche da Manhã</option>
-                  <option value="Almoço">🍽️ Almoço</option>
-                  <option value="Lanche da Tarde">🥪 Lanche da Tarde</option>
-                  <option value="Jantar">🍲 Jantar</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Quantidade Utilizada (un / pacotes) *
-                </label>
-                <div class="relative">
-                  <input type="number" id="consumo-qty" step="0.01" min="0.01" required placeholder="Ex: 2 ou 0.5"
-                    oninput="updateConsumoPreview()"
-                    class="w-full pl-4 pr-14 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-base font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-600 focus:bg-white" />
-                  <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-extrabold text-orange-600 uppercase">un</span>
-                </div>
-
-                <!-- Quick Add Buttons -->
-                <div class="flex flex-wrap gap-1.5 mt-2.5">
-                  <span class="text-[11px] font-semibold text-slate-400 self-center mr-1">Somar rápido:</span>
-                  <button type="button" onclick="addConsumoQuick(0.5)" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 font-bold text-xs border border-orange-200 transition">+0,5</button>
-                  <button type="button" onclick="addConsumoQuick(1)" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 font-bold text-xs border border-orange-200 transition">+1</button>
-                  <button type="button" onclick="addConsumoQuick(2)" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 font-bold text-xs border border-orange-200 transition">+2</button>
-                  <button type="button" onclick="addConsumoQuick(5)" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 font-bold text-xs border border-orange-200 transition">+5</button>
-                </div>
-
-                <!-- Live Remaining Preview -->
-                <div id="consumo-preview-box" class="mt-3 p-3.5 rounded-2xl bg-green-50 border border-green-200 text-xs font-semibold text-green-900">
-                  Selecione um alimento para ver o saldo disponível.
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Observação (Opcional)
-                </label>
-                <input type="text" id="consumo-note" placeholder="Ex: Turmas do integral • Merendeira Ana"
-                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-600 focus:bg-white" />
-              </div>
-
-              <button type="submit"
-                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white font-display font-bold text-base shadow-lg shadow-orange-600/20 transition flex items-center justify-center gap-2">
-                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                <span>Confirmar Uso</span>
-              </button>
-            </form>
-          </div>
-
-          <!-- Right: Recent Kitchen Usage -->
-          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h3 class="font-display font-bold text-lg text-slate-800">Últimos Registros da Cozinha</h3>
-                <p class="text-xs text-slate-500">Baixas recentes sincronizadas em tempo real</p>
-              </div>
-              <span class="px-3 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-bold">Saídas</span>
-            </div>
-
-            <div id="recent-consumo-list" class="divide-y divide-slate-100 flex-1 overflow-y-auto max-h-[540px]">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================= -->
-      <!-- TAB 3: ENTRADAS & CADASTRO (Gestor / Fiscal Only)                 -->
-      <!-- ================================================================= -->
-      <section id="tab-gestao" class="tab-section hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-          <!-- Left Card: Register Stock Entry -->
-          <div class="bg-white rounded-3xl border border-green-100 shadow-sm p-6">
-            <div class="flex items-center gap-3 mb-5">
-              <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center shrink-0">
-                <i data-lucide="truck" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <h2 class="font-display font-extrabold text-lg text-slate-800">Registrar Entrada no Estoque</h2>
-                <p class="text-xs text-slate-500">Adicione pacotes/unidades recebidos de fornecedores</p>
-              </div>
-            </div>
-
-            <form id="form-entrada" class="space-y-4">
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Selecione o Alimento *
-                </label>
-                <select id="entrada-item-select" required onchange="updateEntradaPreview()"
-                  class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white">
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Quantidade Recebida (unidades / embalagens) *
-                </label>
-                <div class="relative">
-                  <input type="number" id="entrada-qty" step="0.01" min="0.01" required placeholder="Ex: 85"
-                    oninput="updateEntradaPreview()"
-                    class="w-full pl-4 pr-14 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-base font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white" />
-                  <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-extrabold text-green-600 uppercase">un</span>
-                </div>
-
-                <div id="entrada-preview-box" class="mt-3 p-3.5 rounded-2xl bg-green-50 border border-green-200 text-xs font-semibold text-green-900">
-                  Informe a quantidade recebida para ver o novo saldo.
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Fornecedor / Nota Fiscal (Opcional)
-                </label>
-                <input type="text" id="entrada-supplier" placeholder="Ex: Cooperativa PNAE • NF 2045"
-                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white" />
-              </div>
-
-              <button type="submit"
-                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-display font-bold text-base shadow-lg shadow-green-600/20 transition flex items-center justify-center gap-2">
-                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                <span>Somar ao Estoque</span>
-              </button>
-            </form>
-          </div>
-
-          <!-- Right Card: Create New Food Item -->
-          <div class="bg-white rounded-3xl border border-yellow-200 shadow-sm p-6">
-            <div class="flex items-center gap-3 mb-5">
-              <div class="w-12 h-12 rounded-2xl bg-yellow-100 text-amber-700 flex items-center justify-center shrink-0">
-                <i data-lucide="shopping-basket" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <h2 class="font-display font-extrabold text-lg text-slate-800">Cadastrar Novo Alimento</h2>
-                <p class="text-xs text-slate-500">Defina a embalagem padrão (ex: 1 kg, 1 L, 1 un)</p>
-              </div>
-            </div>
-
-            <form id="form-novo-alimento" class="space-y-4">
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Nome do Alimento *
-                </label>
-                <input type="text" id="new-item-name" required placeholder="Ex: Açúcar Cristal (1 kg) ou Mamão (1 un)"
-                  class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white" />
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Categoria *
-                  </label>
-                  <select id="new-item-category" required
-                    class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
-                    <option value="Grãos & Cereais">🌾 Grãos & Cereais</option>
-                    <option value="Carnes & Proteínas">🍗 Carnes & Proteínas</option>
-                    <option value="Hortifrúti & Frutas">🍌 Hortifrúti & Frutas</option>
-                    <option value="Laticínios">🥛 Laticínios</option>
-                    <option value="Massas">🍝 Massas</option>
-                    <option value="Mercearia">🫒 Mercearia</option>
-                    <option value="Panificação">🍞 Panificação</option>
-                    <option value="Outros">📦 Outros</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Medida Base (Unidade) *
-                  </label>
-                  <input type="text" id="new-item-measure" required value="1 kg" placeholder="Ex: 1 kg, 1 L, 1 un"
-                    oninput="updateNewItemPreview()"
-                    class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white" />
-                </div>
-              </div>
-
-              <!-- Quick Unit Presets -->
-              <div>
-                <span class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5">Atalhos de Medida Base:</span>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="setMeasurePreset('1 kg')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs border border-amber-200 transition">1 kg</button>
-                  <button type="button" onclick="setMeasurePreset('1 L')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs border border-amber-200 transition">1 L</button>
-                  <button type="button" onclick="setMeasurePreset('500 g')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs border border-amber-200 transition">500 g</button>
-                  <button type="button" onclick="setMeasurePreset('900 ml')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs border border-amber-200 transition">900 ml</button>
-                  <button type="button" onclick="setMeasurePreset('1 un', 'Hortifrúti & Frutas')" class="px-2.5 py-1.5 rounded-xl bg-green-50 hover:bg-green-100 text-green-900 font-bold text-xs border border-green-200 transition">1 un (Frutas/Ovos/Pães)</button>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Estoque Inicial (un) *
-                  </label>
-                  <input type="number" id="new-item-initial" step="0.01" min="0" value="0" required
-                    oninput="updateNewItemPreview()"
-                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Alerta Mínimo (un) *
-                  </label>
-                  <input type="number" id="new-item-min" step="0.01" min="0" value="10" required
-                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white" />
-                </div>
-              </div>
-
-              <div id="new-item-preview" class="p-3 rounded-2xl bg-yellow-50 border border-yellow-200 text-xs font-semibold text-amber-950">
-                Estoque inicial: 0 un
-              </div>
-
-              <button type="submit"
-                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-display font-bold text-base shadow-lg shadow-orange-500/20 transition flex items-center justify-center gap-2">
-                <i data-lucide="plus" class="w-5 h-5"></i>
-                <span>Cadastrar Alimento</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================= -->
-      <!-- TAB 4: HISTÓRICO & RELATÓRIOS (Gestor / Fiscal Only)              -->
-      <!-- ================================================================= -->
-      <section id="tab-relatorios" class="tab-section hidden space-y-6">
-        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between no-print">
-          <div class="flex flex-wrap gap-2 items-center">
-            <div class="relative min-w-[200px] flex-1 sm:flex-initial">
-              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" id="report-search-filter" oninput="renderHistoryTable()" placeholder="Filtrar item ou detalhe..."
-                class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-600" />
-            </div>
-
-            <select id="report-type-filter" onchange="renderHistoryTable()"
-              class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-green-600">
-              <option value="ALL">Todas Movimentações</option>
-              <option value="ENTRADA">📥 Apenas Entradas</option>
-              <option value="SAIDA">📤 Apenas Saídas (Uso)</option>
-              <option value="AJUSTE">✏️ Apenas Ajustes de Edição</option>
-            </select>
-
-            <input type="date" id="report-date-from" onchange="renderHistoryTable()" title="Data inicial"
-              class="px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-green-600" />
-            <span class="text-slate-400 text-xs font-bold">até</span>
-            <input type="date" id="report-date-to" onchange="renderHistoryTable()" title="Data final"
-              class="px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-green-600" />
-
-            <button type="button" onclick="clearReportFilters()" class="px-3 py-2 text-xs font-bold text-slate-500 hover:text-slate-800">
-              Limpar
-            </button>
-          </div>
-
-          <div class="flex gap-2">
-            <button type="button" onclick="exportCSV()"
-              class="flex-1 lg:flex-none px-4 py-2.5 rounded-2xl bg-green-50 hover:bg-green-100 text-green-700 font-bold text-sm transition flex items-center justify-center gap-2 border border-green-200">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              <span>Exportar CSV</span>
-            </button>
-            <button type="button" onclick="printReport()"
-              class="flex-1 lg:flex-none px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition flex items-center justify-center gap-2">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>Imprimir</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-              <h2 class="font-display font-bold text-lg text-slate-800">Histórico de Movimentações</h2>
-              <p class="text-xs text-slate-500">Registro completo de entradas, consumo da cozinha e ajustes de edição</p>
+              <h2 class="text-lg font-extrabold text-slate-800">Dar Baixa no Consumo</h2>
+              <p class="text-xs text-slate-500">Informe os alimentos utilizados no preparo do lanche.</p>
             </div>
-            <span id="history-count-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">0 registros</span>
           </div>
 
-          <div class="overflow-x-auto">
+          <form id="form-consumo" class="mt-5 space-y-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Alimento Utilizado</label>
+              <select id="consumo-item" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none text-sm font-semibold">
+                <option value="">Selecione o alimento...</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Quantidade Utilizada (un / pacotes)</label>
+              <div class="flex flex-wrap gap-2 mb-2">
+                <button type="button" data-quick-out="0.5" class="quick-out-btn px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition">+0,5</button>
+                <button type="button" data-quick-out="1" class="quick-out-btn px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition">+1</button>
+                <button type="button" data-quick-out="2" class="quick-out-btn px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition">+2</button>
+                <button type="button" data-quick-out="5" class="quick-out-btn px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition">+5</button>
+                <button type="button" id="clear-out-qty" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">Limpar</button>
+              </div>
+              <input type="number" step="0.01" min="0.01" id="consumo-qty" required placeholder="Ex: 2 ou 0,5" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none text-sm font-bold" />
+              <div id="consumo-preview" class="hidden mt-2 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 font-medium"></div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Refeição / Turno</label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="consumo-meal" value="Lanche da Manhã" class="peer sr-only" checked />
+                  <div class="py-3 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-900 transition">
+                    ☀️ Lanche da Manhã
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="consumo-meal" value="Lanche da Tarde" class="peer sr-only" />
+                  <div class="py-3 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:text-amber-900 transition">
+                    🌤️ Lanche da Tarde
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Observação (Opcional)</label>
+              <input type="text" id="consumo-note" placeholder="Ex: Preparo de vitamina ou bolo para os alunos" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm" />
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-amber-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Confirmar Uso do Alimento
+            </button>
+          </form>
+        </div>
+
+        <!-- ÚLTIMOS LANÇAMENTOS DA COZINHA -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-800">Últimos Lançamentos da Cozinha</h3>
+              <p class="text-xs text-slate-500">Conferência rápida das baixas registradas recentemente.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold">Tempo Real</span>
+          </div>
+          <div id="recent-kitchen-list" class="mt-4 space-y-3 flex-1 overflow-y-auto max-h-[440px]">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: ENTRADAS & CADASTRO (SOMENTE GESTOR) -->
+      <section id="tab-entradas" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- REGISTRAR ENTRADA DE ESTOQUE -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800">Registrar Entrada (Chegada)</h2>
+              <p class="text-xs text-slate-500">Adicione pacotes/unidades recebidos de fornecedores.</p>
+            </div>
+          </div>
+
+          <form id="form-entrada" class="mt-5 space-y-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Alimento Recebido</label>
+              <select id="entrada-item" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-semibold">
+                <option value="">Selecione o alimento cadastrado...</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Quantidade Recebida (em unidades/pacotes)</label>
+              <input type="number" step="0.01" min="0.01" id="entrada-qty" required placeholder="Ex: 85 (para 85 pacotes de 1 kg)" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-bold" />
+              <div id="entrada-preview" class="hidden mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium"></div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Fornecedor / Nota Fiscal / Guia (Opcional)</label>
+              <input type="text" id="entrada-note" placeholder="Ex: NF 4521 - Agricultura Familiar / Atacadista" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm" />
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-lg shadow-emerald-700/20 transition">
+              + Lançar Entrada no Estoque
+            </button>
+          </form>
+        </div>
+
+        <!-- CADASTRAR NOVO ALIMENTO -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-2xl bg-lime-100 text-lime-800 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800">Cadastrar Novo Alimento</h2>
+              <p class="text-xs text-slate-500">Cadastre por unidade de embalagem (1 kg, 1 L, 1 un, etc.).</p>
+            </div>
+          </div>
+
+          <form id="form-novo-alimento" class="mt-5 space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Atalhos de Medida Base</label>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-unit-preset="1 kg" class="unit-preset-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">1 kg</button>
+                <button type="button" data-unit-preset="1 L" class="unit-preset-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">1 L</button>
+                <button type="button" data-unit-preset="500 g" class="unit-preset-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">500 g</button>
+                <button type="button" data-unit-preset="900 ml" class="unit-preset-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-xs font-bold text-slate-700 transition">900 ml</button>
+                <button type="button" data-unit-preset="1 un" class="unit-preset-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition">1 un (Frutas / Pães)</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Nome do Alimento</label>
+              <input type="text" id="novo-nome" required placeholder="Ex: Arroz Branco (1 kg) ou Banana Prata (1 un)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-medium" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">Categoria</label>
+                <select id="novo-categoria" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-medium">
+                  <option value="Grãos & Cereais">Grãos & Cereais</option>
+                  <option value="Carnes & Proteínas">Carnes & Proteínas</option>
+                  <option value="Hortifrúti & Frutas">Hortifrúti & Frutas</option>
+                  <option value="Laticínios & Frios">Laticínios & Frios</option>
+                  <option value="Padaria & Massas">Padaria & Massas</option>
+                  <option value="Óleos, Temperos & Outros">Óleos, Temperos & Outros</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">Medida Base (1 un)</label>
+                <select id="novo-unidade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-medium">
+                  <option value="1 kg">1 kg (Pacote / Quilo)</option>
+                  <option value="1 L">1 L (Caixa / Litro)</option>
+                  <option value="500 g">500 g (Pacote)</option>
+                  <option value="900 ml">900 ml (Frasco)</option>
+                  <option value="1 un">1 un (Unidade / Fruta)</option>
+                  <option value="1 dz">1 dz (Dúzia)</option>
+                  <option value="1 cx">1 cx (Caixa)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">Estoque Inicial (un)</label>
+                <input type="number" step="0.01" min="0" id="novo-qtd" value="0" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">Estoque Mínimo (Alerta)</label>
+                <input type="number" step="0.01" min="0" id="novo-min" value="5" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-bold" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg transition">
+              Cadastrar Alimento no Catálogo
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 4: HISTÓRICO & RELATÓRIOS (SOMENTE GESTOR) -->
+      <section id="tab-historico" class="tab-panel hidden space-y-4">
+        <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm print-full">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800">Relatório de Movimentações • IFMS Campus Coxim</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Histórico completo de entradas, consumo nos lanches e ajustes de estoque.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
+              <select id="filter-mov-type" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none">
+                <option value="ALL">Todos os Tipos</option>
+                <option value="ENTRADA">Entradas (+)</option>
+                <option value="SAIDA">Consumo Cozinha (-)</option>
+                <option value="AJUSTE">Ajustes de Edição</option>
+              </select>
+              <select id="filter-mov-meal" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none">
+                <option value="ALL">Todas as Refeições</option>
+                <option value="Lanche da Manhã">Lanche da Manhã</option>
+                <option value="Lanche da Tarde">Lanche da Tarde</option>
+              </select>
+              <button id="btn-export-csv" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition">
+                Exportar CSV
+              </button>
+              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                Imprimir / PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto mt-4">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
-                  <th class="py-3.5 px-6 font-bold">Data / Hora</th>
-                  <th class="py-3.5 px-4 font-bold">Tipo</th>
-                  <th class="py-3.5 px-4 font-bold">Alimento</th>
-                  <th class="py-3.5 px-4 font-bold text-right">Quantidade</th>
-                  <th class="py-3.5 px-4 font-bold">Detalhes / Refeição / NF</th>
-                  <th class="py-3.5 px-6 font-bold">Perfil</th>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <th class="py-3 px-3">Data / Hora</th>
+                  <th class="py-3 px-3">Tipo</th>
+                  <th class="py-3 px-3">Alimento</th>
+                  <th class="py-3 px-3">Quantidade</th>
+                  <th class="py-3 px-3">Refeição / Detalhes</th>
+                  <th class="py-3 px-3">Perfil</th>
                 </tr>
               </thead>
               <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm">
-                <!-- Populated dynamically -->
+                <!-- Preenchido via JS -->
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- TAB 5: CONFIGURAÇÕES & SENHAS (Gestor / Fiscal Only)              -->
-      <!-- ================================================================= -->
-      <section id="tab-config" class="tab-section hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- ABA 5: CONFIGURAÇÕES (SOMENTE GESTOR) -->
+      <section id="tab-config" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+          <h2 class="text-lg font-extrabold text-slate-800">Alterar Senhas de Acesso</h2>
+          <p class="text-xs text-slate-500 mt-1">As novas senhas são sincronizadas na nuvem para todos os dispositivos.</p>
 
-          <!-- Passwords Card -->
-          <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-            <div class="flex items-center gap-3 mb-5">
-              <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center shrink-0">
-                <i data-lucide="shield-check" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <h2 class="font-display font-extrabold text-lg text-slate-800">Senhas de Acesso (Nuvem)</h2>
-                <p class="text-xs text-slate-500">As novas senhas são aplicadas automaticamente em todos os aparelhos</p>
-              </div>
-            </div>
-
-            <form id="form-passwords" class="space-y-4">
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  👩‍🍳 Senha das Merendeiras (Cozinha)
-                </label>
-                <input type="text" id="config-pass-cozinha" required minlength="4"
-                  class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white" />
-                <p class="text-[11px] text-slate-400 mt-1">Permite consultar estoque e registrar o uso diário na cozinha.</p>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  📋 Senha dos Fiscais / Gestores
-                </label>
-                <input type="text" id="config-pass-gestor" required minlength="4"
-                  class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white" />
-                <p class="text-[11px] text-slate-400 mt-1">Acesso total: editar itens, cadastrar alimentos, lançar entradas, relatórios e senhas.</p>
-              </div>
-
-              <button type="submit"
-                class="w-full py-3.5 px-5 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
-                <i data-lucide="save" class="w-4 h-4"></i>
-                <span>Salvar Novas Senhas</span>
-              </button>
-            </form>
-          </div>
-
-          <!-- Reset / Clear Data Card -->
-          <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex flex-col justify-between">
+          <form id="form-passwords" class="mt-5 space-y-4">
             <div>
-              <div class="flex items-center gap-3 mb-5">
-                <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-                  <i data-lucide="database" class="w-6 h-6"></i>
-                </div>
-                <div>
-                  <h2 class="font-display font-extrabold text-lg text-slate-800">Controle de Dados na Nuvem</h2>
-                  <p class="text-xs text-slate-500">Unidade: IFMS - Campus Coxim</p>
-                </div>
-              </div>
-
-              <p class="text-sm text-slate-600 leading-relaxed mb-5">
-                Quando a fiscalização quiser começar o cadastro oficial do zero, clique em <strong>Zerar Estoque / Limpar Dados</strong> para apagar os itens de demonstração em todos os dispositivos conectados.
-              </p>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Nova Senha das Merendeiras (Cozinha)</label>
+              <input type="text" id="cfg-pwd-merendeira" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-semibold" />
             </div>
-
-            <div class="space-y-3 pt-4 border-t border-slate-100">
-              <button type="button" onclick="confirmClearAllData()"
-                class="w-full py-3.5 px-4 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-sm transition flex items-center justify-center gap-2">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                <span>Zerar Estoque / Limpar Dados</span>
-              </button>
-              <button type="button" onclick="confirmResetDemoData()"
-                class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-2">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span>Restaurar Dados de Demonstração</span>
-              </button>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Nova Senha dos Gestores / Fiscal</label>
+              <input type="text" id="cfg-pwd-gestor" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm font-semibold" />
             </div>
+            <button type="submit" class="px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
+              Salvar Novas Senhas
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">Administração do Banco de Dados</h2>
+            <p class="text-xs text-slate-500 mt-1">Utilize a opção abaixo caso deseje apagar todos os itens de exemplo e começar o inventário oficial do IFMS - Campus Coxim do zero.</p>
           </div>
 
+          <div class="mt-6 p-4 rounded-2xl bg-red-50 border border-red-200">
+            <h3 class="text-sm font-extrabold text-red-800">Zerar Catálogo e Histórico</h3>
+            <p class="text-xs text-red-700 mt-1">Remove todos os alimentos cadastrados e movimentações registradas na nuvem.</p>
+            <button type="button" id="btn-reset-all" class="mt-3 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
+              Limpar Tudo e Começar do Zero
+            </button>
+          </div>
         </div>
       </section>
 
     </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-100 py-4 px-4 text-center text-xs text-slate-400 no-print">
-      <p>MerendaControl • Controle de Estoque da Merenda Escolar • IFMS - Campus Coxim</p>
-    </footer>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APPLICATION SCRIPT (FIREBASE FIRESTORE REAL-TIME + FALLBACK)          -->
-  <!-- ===================================================================== -->
+  <!-- FIREBASE & LÓGICA DO SISTEMA -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const STORAGE_KEY = 'merendacontrol_coxim_cloud_fallback_v1';
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'merendacontrol-ifms-coxim';
+    // CHAVES DO PROJETO merendaifmscx JÁ CONFIGURADAS
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdKPKQzMKqdqXSTqr1u3YUMU-f1AvKXE4",
+      authDomain: "merendaifmscx.firebaseapp.com",
+      projectId: "merendaifmscx",
+      storageBucket: "merendaifmscx.firebasestorage.app",
+      messagingSenderId: "845789631102",
+      appId: "1:845789631102:web:78d6f4cae476318bb9fe2f",
+      measurementId: "G-CJV6FT1YRG"
+    };
 
-    function getSeedData() {
-      const now = new Date();
-      const todayISO = now.toISOString();
-      const yesterdayISO = new Date(now.getTime() - 86400000).toISOString();
-      const twoDaysAgoISO = new Date(now.getTime() - 172800000).toISOString();
+    const appId = 'ifms-coxim-merenda';
+    const LOCAL_BACKUP_KEY = 'merendacontrol_coxim_backup_v3';
 
-      return {
-        passwords: {
-          cozinha: 'cozinha123',
-          gestor: 'gestor2026'
+    // DADOS INICIAIS DE EXEMPLO (CAMPUS COXIM - APENAS LANCHE DA MANHÃ E TARDE)
+    const INITIAL_STATE = {
+      passwords: {
+        merendeira: 'cozinha123',
+        gestor: 'gestor2026'
+      },
+      items: [
+        { id: 'item_1', name: 'Arroz Branco Tipo 1 (1 kg)', category: 'Grãos & Cereais', unit: '1 kg', qty: 85, min: 15 },
+        { id: 'item_2', name: 'Feijão Carioca (1 kg)', category: 'Grãos & Cereais', unit: '1 kg', qty: 40, min: 10 },
+        { id: 'item_3', name: 'Leite Integral UHT (1 L)', category: 'Laticínios & Frios', unit: '1 L', qty: 60, min: 18 },
+        { id: 'item_4', name: 'Peito de Frango Congelado (1 kg)', category: 'Carnes & Proteínas', unit: '1 kg', qty: 25, min: 8 },
+        { id: 'item_5', name: 'Banana Nanica (1 un)', category: 'Hortifrúti & Frutas', unit: '1 un', qty: 120, min: 30 },
+        { id: 'item_6', name: 'Maçã Gala (1 un)', category: 'Hortifrúti & Frutas', unit: '1 un', qty: 80, min: 25 },
+        { id: 'item_7', name: 'Macarrão Espaguete (500 g)', category: 'Padaria & Massas', unit: '500 g', qty: 32, min: 10 },
+        { id: 'item_8', name: 'Óleo de Soja (900 ml)', category: 'Óleos, Temperos & Outros', unit: '900 ml', qty: 14, min: 6 }
+      ],
+      movements: [
+        {
+          id: 'mov_init_1',
+          type: 'ENTRADA',
+          itemId: 'item_1',
+          itemName: 'Arroz Branco Tipo 1 (1 kg)',
+          unit: '1 kg',
+          qty: 85,
+          meal: '',
+          note: 'Estoque inicial implantado - Campus Coxim',
+          role: 'Fiscal / Gestor',
+          date: new Date().toISOString()
         },
-        items: [
-          { id: 'itm-1', name: 'Arroz Branco (1 kg)', category: 'Grãos & Cereais', measure: '1 kg', qty: 85, minQty: 20 },
-          { id: 'itm-2', name: 'Feijão Carioca (1 kg)', category: 'Grãos & Cereais', measure: '1 kg', qty: 40, minQty: 15 },
-          { id: 'itm-3', name: 'Óleo de Soja (900 ml)', category: 'Mercearia', measure: '900 ml', qty: 24, minQty: 8 },
-          { id: 'itm-4', name: 'Leite Integral (1 L)', category: 'Laticínios', measure: '1 L', qty: 60, minQty: 18 },
-          { id: 'itm-5', name: 'Macarrão Espaguete (500 g)', category: 'Massas', measure: '500 g', qty: 30, minQty: 10 },
-          { id: 'itm-6', name: 'Peito de Frango (1 kg)', category: 'Carnes & Proteínas', measure: '1 kg', qty: 25, minQty: 10 },
-          { id: 'itm-7', name: 'Banana Nanica (1 un)', category: 'Hortifrúti & Frutas', measure: '1 un', qty: 120, minQty: 30 },
-          { id: 'itm-8', name: 'Maçã Gala (1 un)', category: 'Hortifrúti & Frutas', measure: '1 un', qty: 80, minQty: 25 }
-        ],
-        movements: [
-          {
-            id: 'mov-1',
-            date: twoDaysAgoISO,
-            type: 'ENTRADA',
-            itemId: 'itm-1',
-            itemName: 'Arroz Branco (1 kg)',
-            measure: '1 kg',
-            qty: 90,
-            detail: '90 kg total • Fornecedor: Cerealista MS • NF 1042',
-            role: 'Fiscal / Gestor'
-          },
-          {
-            id: 'mov-2',
-            date: yesterdayISO,
-            type: 'SAIDA',
-            itemId: 'itm-1',
-            itemName: 'Arroz Branco (1 kg)',
-            measure: '1 kg',
-            qty: 5,
-            detail: 'Almoço • Equiv: 5 kg • Refeitório Integral',
-            role: 'Merendeira'
-          },
-          {
-            id: 'mov-3',
-            date: todayISO,
-            type: 'SAIDA',
-            itemId: 'itm-7',
-            itemName: 'Banana Nanica (1 un)',
-            measure: '1 un',
-            qty: 35,
-            detail: 'Lanche da Manhã • 35 unidades',
-            role: 'Merendeira'
-          }
-        ]
-      };
-    }
+        {
+          id: 'mov_init_2',
+          type: 'SAIDA',
+          itemId: 'item_5',
+          itemName: 'Banana Nanica (1 un)',
+          unit: '1 un',
+          qty: 30,
+          meal: 'Lanche da Manhã',
+          note: 'Lanche servido aos estudantes',
+          role: 'Merendeira',
+          date: new Date().toISOString()
+        }
+      ]
+    };
 
-    // Application State
-    let appState = loadLocalFallback();
-    let currentSession = { loggedIn: false, role: 'cozinha' };
-    let selectedLoginRole = 'cozinha';
-
-    // Cloud State
+    let state = loadLocalBackup() || structuredClone(INITIAL_STATE);
+    let currentRole = null;
     let db = null;
-    let auth = null;
-    let currentUser = null;
-    let isCloudConnected = false;
-    let itemsLoadedFromCloud = false;
-    let settingsLoadedFromCloud = false;
-    let seedingInProgress = false;
+    let stateDocRef = null;
+    let cloudConnected = false;
 
-    function loadLocalFallback() {
+    function loadLocalBackup() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          const seed = getSeedData();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-          return seed;
-        }
-        return JSON.parse(raw);
-      } catch (err) {
-        return getSeedData();
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
       }
     }
 
-    function saveLocalFallback() {
+    function saveLocalBackup() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (err) {
-        console.warn('Falha ao salvar cópia local:', err);
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Falha ao salvar backup local:', e);
       }
     }
 
-    function updateSyncIndicators(connected, labelText = null) {
-      isCloudConnected = connected;
-      const loginBadge = document.getElementById('login-cloud-badge');
-      const headerBadge = document.getElementById('header-sync-badge');
+    function updateCloudIndicator(status, text) {
+      const loginDot = document.getElementById('login-cloud-dot');
+      const loginText = document.getElementById('login-cloud-text');
+      const appDot = document.getElementById('cloud-dot');
+      const appLabel = document.getElementById('cloud-label');
 
-      if (connected) {
-        if (loginBadge) {
-          loginBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white border border-white/30';
-          loginBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-300"></span> Nuvem Sincronizada';
-        }
-        if (headerBadge) {
-          headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-green-50 text-green-700 border border-green-200';
-          headerBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-green-500"></span><span class="hidden md:inline">Nuvem Sincronizada</span>';
-        }
-      } else {
-        const text = labelText || 'Modo Local';
-        if (loginBadge) {
-          loginBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/25 text-white border border-amber-200/40';
-          loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-300"></span> ${text}`;
-        }
-        if (headerBadge) {
-          headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
-          headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span class="hidden md:inline">${text}</span>`;
+      const colorClass = status === 'ok' ? 'bg-emerald-400' : status === 'syncing' ? 'bg-amber-400' : 'bg-slate-400';
+      if (loginDot) loginDot.className = `w-2 h-2 rounded-full ${colorClass}`;
+      if (loginText) loginText.textContent = text;
+      if (appDot) appDot.className = `w-2 h-2 rounded-full ${colorClass}`;
+      if (appLabel) appLabel.textContent = text;
+    }
+
+    async function persistState() {
+      saveLocalBackup();
+      if (cloudConnected && stateDocRef) {
+        try {
+          updateCloudIndicator('syncing', 'Salvando na nuvem...');
+          await setDoc(stateDocRef, state);
+          updateCloudIndicator('ok', 'Nuvem Sincronizada');
+        } catch (err) {
+          console.error('Erro ao salvar no Firestore:', err);
+          updateCloudIndicator('offline', 'Modo Local (Offline)');
         }
       }
     }
 
-    // Firestore Path Helpers (Strict Rule 1: /artifacts/{appId}/public/data/{collectionName})
-    function getPublicCollection(colName) {
-      return collection(db, 'artifacts', appId, 'public', 'data', colName);
-    }
-    function getPublicDoc(colName, docId) {
-      return doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
-    }
-
-    async function initCloudSync() {
+    async function initCloud() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateSyncIndicators(false, 'Modo Local');
-          return;
-        }
-
-        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
+        const auth = getAuth(app);
         db = getFirestore(app);
 
-        // Strict Rule 3: Auth BEFORE any Firestore query
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        currentUser = auth.currentUser;
+        await signInAnonymously(auth);
 
-        if (!currentUser) {
-          updateSyncIndicators(false, 'Modo Local');
-          return;
-        }
-
-        // Listener 1: Settings / Passwords
-        onSnapshot(
-          getPublicDoc('merenda_settings', 'config'),
-          async (snap) => {
-            settingsLoadedFromCloud = true;
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'merenda_coxim', 'main_state');
+          onSnapshot(stateDocRef, async (snap) => {
+            cloudConnected = true;
+            updateCloudIndicator('ok', 'Nuvem Sincronizada');
             if (snap.exists()) {
-              const data = snap.data();
-              if (data.passwords) {
-                appState.passwords = {
-                  cozinha: data.passwords.cozinha || 'cozinha123',
-                  gestor: data.passwords.gestor || 'gestor2026'
-                };
-                saveLocalFallback();
-                document.getElementById('hint-pass-cozinha').textContent = appState.passwords.cozinha;
-                document.getElementById('hint-pass-gestor').textContent = appState.passwords.gestor;
-                if (currentSession.loggedIn && currentSession.role === 'gestor') {
-                  renderConfigTab();
-                }
-              }
+              const cloudData = snap.data();
+              state = {
+                passwords: cloudData.passwords || INITIAL_STATE.passwords,
+                items: Array.isArray(cloudData.items) ? cloudData.items : [],
+                movements: Array.isArray(cloudData.movements) ? cloudData.movements : []
+              };
+              saveLocalBackup();
+              renderAll();
             } else {
-              // Initialize default settings in cloud
-              await setDoc(getPublicDoc('merenda_settings', 'config'), {
-                passwords: appState.passwords,
-                seeded: false
-              });
+              await setDoc(stateDocRef, state);
             }
-            updateSyncIndicators(true);
-            maybeSeedCloudData();
-          },
-          (err) => {
-            console.error('Erro listener settings:', err);
-            updateSyncIndicators(false, 'Modo Local');
-          }
-        );
-
-        // Listener 2: Stock Items (Strict Rule 2: No orderBy/where compound queries)
-        onSnapshot(
-          getPublicCollection('merenda_items'),
-          (snapshot) => {
-            itemsLoadedFromCloud = true;
-            const cloudItems = [];
-            snapshot.forEach((docSnap) => {
-              cloudItems.push({ id: docSnap.id, ...docSnap.data() });
-            });
-
-            if (cloudItems.length > 0 || appState.items.length === 0) {
-              appState.items = cloudItems;
-              saveLocalFallback();
-              if (currentSession.loggedIn) refreshAllViews();
-            }
-            updateSyncIndicators(true);
-            maybeSeedCloudData();
-          },
-          (err) => {
-            console.error('Erro listener items:', err);
-            updateSyncIndicators(false, 'Modo Local');
-          }
-        );
-
-        // Listener 3: Movements History
-        onSnapshot(
-          getPublicCollection('merenda_movements'),
-          (snapshot) => {
-            const cloudMovs = [];
-            snapshot.forEach((docSnap) => {
-              cloudMovs.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            appState.movements = cloudMovs;
-            saveLocalFallback();
-            if (currentSession.loggedIn) refreshAllViews();
-            updateSyncIndicators(true);
-          },
-          (err) => {
-            console.error('Erro listener movements:', err);
-            updateSyncIndicators(false, 'Modo Local');
-          }
-        );
-
-      } catch (err) {
-        console.error('Falha ao inicializar nuvem:', err);
-        updateSyncIndicators(false, 'Modo Local');
-      }
-    }
-
-    async function maybeSeedCloudData() {
-      if (!db || !currentUser || !itemsLoadedFromCloud || !settingsLoadedFromCloud || seedingInProgress) return;
-      if (appState.items.length > 0) return;
-
-      // Seed initial items if cloud database is completely fresh and never seeded
-      seedingInProgress = true;
-      try {
-        const seed = getSeedData();
-        const batch = writeBatch(db);
-        seed.items.forEach(item => {
-          const { id, ...rest } = item;
-          batch.set(getPublicDoc('merenda_items', id), rest);
+          }, (err) => {
+            console.error('Erro no listener Firestore:', err);
+            cloudConnected = false;
+            updateCloudIndicator('offline', 'Verifique Regras / Domínio Autorizado');
+          });
         });
-        seed.movements.forEach(mov => {
-          const { id, ...rest } = mov;
-          batch.set(getPublicDoc('merenda_movements', id), rest);
-        });
-        batch.set(getPublicDoc('merenda_settings', 'config'), {
-          passwords: seed.passwords,
-          seeded: true
-        }, { merge: true });
-        await batch.commit();
       } catch (err) {
-        console.error('Erro ao semear nuvem:', err);
-      } finally {
-        seedingInProgress = false;
+        console.error('Falha ao iniciar Firebase:', err);
+        updateCloudIndicator('offline', 'Ative o Login Anônimo no Firebase');
       }
     }
 
-    // Cloud Write Wrappers
-    async function cloudSaveItem(item) {
-      saveLocalFallback();
-      if (!db || !currentUser) return;
-      const { id, ...data } = item;
-      await setDoc(getPublicDoc('merenda_items', id), data);
+    // UTILITÁRIOS DE FORMATAÇÃO
+    function formatNumber(n) {
+      const num = Number(n) || 0;
+      return num % 1 === 0 ? num.toString() : num.toFixed(2).replace('.', ',').replace(/,00$/, '').replace(/(\,\d)0$/, '$1');
     }
 
-    async function cloudDeleteItem(itemId) {
-      saveLocalFallback();
-      if (!db || !currentUser) return;
-      await deleteDoc(getPublicDoc('merenda_items', itemId));
-    }
-
-    async function cloudAddMovement(movement) {
-      saveLocalFallback();
-      if (!db || !currentUser) return;
-      const { id, ...data } = movement;
-      await setDoc(getPublicDoc('merenda_movements', id), data);
-    }
-
-    async function cloudSavePasswords(passwords) {
-      saveLocalFallback();
-      if (!db || !currentUser) return;
-      await setDoc(getPublicDoc('merenda_settings', 'config'), { passwords }, { merge: true });
-    }
-
-    async function cloudReplaceAllData(newItems, newMovements) {
-      saveLocalFallback();
-      if (!db || !currentUser) return;
-      const batch = writeBatch(db);
-      // Delete existing
-      appState.items.forEach(i => batch.delete(getPublicDoc('merenda_items', i.id)));
-      appState.movements.forEach(m => batch.delete(getPublicDoc('merenda_movements', m.id)));
-      // Insert new
-      newItems.forEach(i => {
-        const { id, ...rest } = i;
-        batch.set(getPublicDoc('merenda_items', id), rest);
-      });
-      newMovements.forEach(m => {
-        const { id, ...rest } = m;
-        batch.set(getPublicDoc('merenda_movements', id), rest);
-      });
-      await batch.commit();
-    }
-
-    // =========================================================================
-    // HELPERS & FORMATTING
-    // =========================================================================
-    function renderIcons() {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
+    function getEquivalentLabel(qty, baseUnit) {
+      const q = Number(qty) || 0;
+      if (baseUnit === '1 kg') return `${formatNumber(q)} kg`;
+      if (baseUnit === '1 L') return `${formatNumber(q)} L`;
+      if (baseUnit === '500 g') {
+        const totalG = q * 500;
+        return totalG >= 1000 ? `${formatNumber(totalG / 1000)} kg` : `${formatNumber(totalG)} g`;
       }
-    }
-
-    function formatNumber(num) {
-      return Number(num).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
-    }
-
-    function getTotalEquivalentText(qty, measure, includeTotalWord = true) {
-      const q = Number(qty);
-      if (!measure || isNaN(q)) return '';
-      const match = String(measure).trim().match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
-      if (!match) return '';
-
-      const factor = parseFloat(match[1].replace(',', '.'));
-      const unitRaw = (match[2] || '').trim();
-      const unitNorm = unitRaw.toLowerCase();
-
-      if (unitNorm === 'un' || unitNorm === 'unidade' || unitNorm === 'unidades') {
-        const totalUn = q * factor;
-        return `${formatNumber(totalUn)} ${totalUn === 1 ? 'unidade' : 'unidades'}`;
+      if (baseUnit === '900 ml') {
+        const totalMl = q * 900;
+        return totalMl >= 1000 ? `${formatNumber(totalMl / 1000)} L` : `${formatNumber(totalMl)} ml`;
       }
-
-      let totalVal = q * factor;
-      let displayUnit = unitRaw;
-
-      if (unitNorm === 'g' && totalVal >= 1000) {
-        totalVal = totalVal / 1000;
-        displayUnit = 'kg';
-      } else if (unitNorm === 'ml' && totalVal >= 1000) {
-        totalVal = totalVal / 1000;
-        displayUnit = 'L';
-      }
-
-      if (!displayUnit) return '';
-      const suffix = includeTotalWord ? ' total' : '';
-      return `${formatNumber(totalVal)} ${displayUnit}${suffix}`;
-    }
-
-    function formatQtyWithEquiv(qty, measure, includeTotalWord = true) {
-      const mNorm = String(measure || '').trim().toLowerCase();
-      if (mNorm === '1 un' || mNorm === '1 unidade') {
-        const q = Number(qty);
-        return `${formatNumber(q)} ${q === 1 ? 'unidade' : 'unidades'}`;
-      }
-      const base = `${formatNumber(qty)} un`;
-      const equiv = getTotalEquivalentText(qty, measure, includeTotalWord);
-      return equiv ? `${base} • ${equiv}` : base;
+      if (baseUnit === '1 un') return q === 1 ? '1 unidade' : `${formatNumber(q)} unidades`;
+      if (baseUnit === '1 dz') return `${formatNumber(q * 12)} unidades`;
+      if (baseUnit === '1 cx') return q === 1 ? '1 caixa' : `${formatNumber(q)} caixas`;
+      return `${formatNumber(q)} (${baseUnit})`;
     }
 
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-green-600 text-white border-green-700',
-        error: 'bg-red-600 text-white border-red-700',
-        warning: 'bg-amber-500 text-white border-amber-600',
-        info: 'bg-slate-800 text-white border-slate-900'
-      };
-      const icons = {
-        success: 'check-circle-2',
-        error: 'alert-circle',
-        warning: 'alert-triangle',
-        info: 'info'
-      };
-
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-      toast.innerHTML = `<i data-lucide="${icons[type] || icons.info}" class="w-5 h-5 shrink-0"></i><span>${message}</span>`;
-
-      container.appendChild(toast);
-      renderIcons();
-      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600 text-white' : type === 'warn' ? 'bg-amber-500 text-amber-950' : 'bg-emerald-800 text-white';
+      el.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 pointer-events-auto transition-all`;
+      el.textContent = message;
+      container.appendChild(el);
       setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
     }
 
-    function openConfirmModal({ title, subtitle, message, confirmText = 'Confirmar', onConfirm }) {
-      const modal = document.getElementById('confirm-modal');
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-subtitle').textContent = subtitle || 'Confirmação';
-      document.getElementById('confirm-message').textContent = message;
-      const okBtn = document.getElementById('confirm-ok-btn');
-      okBtn.textContent = confirmText;
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      const close = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
-
-      document.getElementById('confirm-cancel-btn').onclick = close;
-      okBtn.onclick = () => {
-        close();
-        onConfirm();
-      };
-    }
-
-    function formatDateTime(isoString) {
-      const d = new Date(isoString);
-      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
-        ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function getCategoryBadge(category) {
-      const map = {
-        'Grãos & Cereais': 'bg-amber-100 text-amber-800',
-        'Carnes & Proteínas': 'bg-rose-100 text-rose-800',
-        'Hortifrúti & Frutas': 'bg-green-100 text-green-800',
-        'Laticínios': 'bg-sky-100 text-sky-800',
-        'Massas': 'bg-orange-100 text-orange-800',
-        'Mercearia': 'bg-yellow-100 text-yellow-800',
-        'Panificação': 'bg-amber-100 text-amber-900',
-        'Outros': 'bg-slate-100 text-slate-700'
-      };
-      return map[category] || 'bg-slate-100 text-slate-700';
-    }
-
-    // =========================================================================
-    // AUTHENTICATION & NAVIGATION
-    // =========================================================================
-    function initLoginScreen() {
-      document.getElementById('hint-pass-cozinha').textContent = appState.passwords.cozinha;
-      document.getElementById('hint-pass-gestor').textContent = appState.passwords.gestor;
-      selectLoginRole(selectedLoginRole);
-      renderIcons();
-    }
-
-    window.selectLoginRole = function(role) {
-      selectedLoginRole = role;
-      const btnCozinha = document.getElementById('role-btn-cozinha');
-      const btnGestor = document.getElementById('role-btn-gestor');
-      document.getElementById('login-error').classList.add('hidden');
-
-      if (role === 'cozinha') {
-        btnCozinha.className = 'flex flex-col items-center justify-center py-3 px-3 rounded-xl text-sm font-bold transition shadow-sm bg-white text-green-600 border border-green-200';
-        btnGestor.className = 'flex flex-col items-center justify-center py-3 px-3 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900';
-      } else {
-        btnGestor.className = 'flex flex-col items-center justify-center py-3 px-3 rounded-xl text-sm font-bold transition shadow-sm bg-white text-orange-600 border border-orange-200';
-        btnCozinha.className = 'flex flex-col items-center justify-center py-3 px-3 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900';
-      }
-    };
-
-    window.quickFillLogin = function(role) {
-      window.selectLoginRole(role);
-      const passInput = document.getElementById('login-password');
-      passInput.value = appState.passwords[role];
-      passInput.focus();
-    };
-
-    window.togglePasswordVisibility = function() {
+    // LOGIN E NAVEGAÇÃO
+    document.getElementById('toggle-pwd-btn').addEventListener('click', () => {
       const input = document.getElementById('login-password');
-      const btn = document.getElementById('toggle-login-pass');
-      if (input.type === 'password') {
-        input.type = 'text';
-        btn.innerHTML = '<i data-lucide="eye-off" class="w-4 h-4"></i>';
-      } else {
-        input.type = 'password';
-        btn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i>';
-      }
-      renderIcons();
-    };
-
-    document.getElementById('login-form').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const password = document.getElementById('login-password').value.trim();
-      const expected = appState.passwords[selectedLoginRole];
-
-      if (password !== expected) {
-        document.getElementById('login-error').classList.remove('hidden');
-        showToast('Senha incorreta para o perfil selecionado.', 'error');
-        return;
-      }
-
-      currentSession = { loggedIn: true, role: selectedLoginRole };
-      document.getElementById('login-password').value = '';
-      document.getElementById('login-error').classList.add('hidden');
-      enterDashboard();
+      input.type = input.type === 'password' ? 'text' : 'password';
     });
 
-    window.logout = function() {
-      currentSession.loggedIn = false;
-      document.getElementById('app-view').classList.add('hidden');
-      document.getElementById('login-view').classList.remove('hidden');
-      initLoginScreen();
-      showToast('Sessão encerrada.', 'info');
-    };
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const role = document.querySelector('input[name="role"]:checked').value;
+      const pwd = document.getElementById('login-password').value.trim();
+      const errorEl = document.getElementById('login-error');
 
-    function enterDashboard() {
-      document.getElementById('login-view').classList.add('hidden');
-      document.getElementById('app-view').classList.remove('hidden');
-
-      const isGestor = currentSession.role === 'gestor';
-
-      const headerBadge = document.getElementById('header-role-badge');
-      const mobileBadge = document.getElementById('mobile-role-badge');
-      if (isGestor) {
-        headerBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800 border border-orange-200';
-        headerBadge.innerHTML = '📋 Fiscal / Gestor';
-        mobileBadge.className = 'sm:hidden inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-orange-100 text-orange-800';
-        mobileBadge.innerHTML = '📋 Gestor';
-      } else {
-        headerBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-800 border border-green-200';
-        headerBadge.innerHTML = '👩‍🍳 Merendeira';
-        mobileBadge.className = 'sm:hidden inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-green-100 text-green-800';
-        mobileBadge.innerHTML = '👩‍🍳 Cozinha';
-      }
-
-      // Build Role-Based Navigation Tabs
-      const navContainer = document.getElementById('main-nav-tabs');
-      const tabs = [
-        { id: 'estoque', label: 'Estoque Atual', icon: 'warehouse', allowed: true },
-        { id: 'consumo', label: 'Registrar Uso (Cozinha)', icon: 'utensils', allowed: true },
-        { id: 'gestao', label: 'Entradas & Cadastro', icon: 'truck', allowed: isGestor },
-        { id: 'relatorios', label: 'Histórico & Relatórios', icon: 'file-text', allowed: isGestor },
-        { id: 'config', label: 'Configurações & Senhas', icon: 'settings', allowed: isGestor }
-      ];
-
-      navContainer.innerHTML = tabs.filter(t => t.allowed).map(t => `
-        <button type="button" onclick="switchTab('${t.id}')" id="nav-btn-${t.id}"
-          class="nav-tab-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
-          <i data-lucide="${t.icon}" class="w-4 h-4"></i>
-          <span>${t.label}</span>
-        </button>
-      `).join('');
-
-      // Role Action Banner
-      const banner = document.getElementById('role-action-banner');
-      if (isGestor) {
-        banner.innerHTML = `
-          <div class="rounded-3xl p-5 sm:p-6 shadow-sm border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-green-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">📋</div>
-              <div>
-                <h3 class="font-display font-extrabold text-slate-800 text-base">Painel da Fiscalização & Gestão</h3>
-                <p class="text-xs sm:text-sm text-slate-600">Edite qualquer item da tabela, lance entradas de fornecedores e emita relatórios.</p>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-              <button type="button" onclick="switchTab('gestao')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
-                <i data-lucide="plus" class="w-4 h-4"></i> Entradas & Cadastro
-              </button>
-              <button type="button" onclick="switchTab('consumo')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-white hover:bg-orange-50 text-orange-700 border border-orange-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-                <i data-lucide="utensils" class="w-4 h-4"></i> Registrar Uso
-              </button>
-            </div>
-          </div>
-        `;
-      } else {
-        banner.innerHTML = `
-          <div class="rounded-3xl p-5 sm:p-6 shadow-sm border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-orange-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">👩‍🍳</div>
-              <div>
-                <h3 class="font-display font-extrabold text-slate-800 text-base">Olá, Equipe da Cozinha!</h3>
-                <p class="text-xs sm:text-sm text-slate-600">Consulte o saldo disponível na dispensa e desconte aos poucos o que foi utilizado hoje.</p>
-              </div>
-            </div>
-            <button type="button" onclick="switchTab('consumo')" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-display font-bold text-sm shadow-md shadow-orange-600/20 transition flex items-center justify-center gap-2">
-              <i data-lucide="flame" class="w-4 h-4"></i>
-              <span>Registrar Uso de Hoje</span>
-            </button>
-          </div>
-        `;
-      }
-
-      window.switchTab('estoque');
-      refreshAllViews();
-      showToast('Bem-vindo(a) ao MerendaControl - IFMS Campus Coxim!', 'success');
-    }
-
-    window.switchTab = function(tabId) {
-      const gestorOnly = ['gestao', 'relatorios', 'config'];
-      if (currentSession.role !== 'gestor' && gestorOnly.includes(tabId)) {
-        showToast('Acesso restrito ao Fiscal / Gestor.', 'error');
+      const expected = role === 'gestor' ? state.passwords.gestor : state.passwords.merendeira;
+      if (pwd !== expected) {
+        errorEl.classList.remove('hidden');
         return;
       }
 
-      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.remove('hidden');
+      errorEl.classList.add('hidden');
+      document.getElementById('login-password').value = '';
+      enterApp(role);
+    });
 
-      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        btn.className = 'nav-tab-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
+    function enterApp(role) {
+      currentRole = role;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+
+      const roleLabel = document.getElementById('role-label');
+      const gestorOnlyEls = document.querySelectorAll('.gestor-only');
+      const summaryCards = document.getElementById('gestor-summary-cards');
+
+      if (role === 'gestor') {
+        roleLabel.textContent = 'Fiscal / Gestor';
+        gestorOnlyEls.forEach(el => el.classList.remove('hidden'));
+        summaryCards.classList.remove('hidden');
+        switchTab('estoque');
+      } else {
+        roleLabel.textContent = 'Merendeira / Cozinha';
+        gestorOnlyEls.forEach(el => el.classList.add('hidden'));
+        summaryCards.classList.add('hidden');
+        switchTab('consumo');
+      }
+
+      renderAll();
+    }
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      currentRole = null;
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    });
+
+    function switchTab(tabName) {
+      if (currentRole === 'merendeira' && tabName !== 'consumo') {
+        tabName = 'consumo';
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        if (isTarget) {
+          btn.classList.add('bg-emerald-50', 'text-emerald-800');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('bg-emerald-50', 'text-emerald-800');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
       });
 
-      const activeBtn = document.getElementById(`nav-btn-${tabId}`);
-      if (activeBtn) {
-        activeBtn.className = 'nav-tab-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-green-600 text-white shadow-sm';
-      }
-
-      refreshAllViews();
-    };
-
-    function refreshAllViews() {
-      updateKPIs();
-      window.renderStockTable();
-      populateItemSelects();
-      renderRecentConsumo();
-      if (currentSession.role === 'gestor') {
-        window.renderHistoryTable();
-        renderConfigTab();
-      }
-      renderIcons();
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
     }
 
-    // =========================================================================
-    // STOCK TABLE, KPIS & EDIT MODAL
-    // =========================================================================
-    function getSortedItems() {
-      return [...appState.items].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // RENDERIZAÇÃO GERAL
+    function renderAll() {
+      renderStats();
+      renderStockTable();
+      renderSelectOptions();
+      renderRecentKitchen();
+      renderHistoryTable();
+      renderConfigInputs();
     }
 
-    function updateKPIs() {
-      const items = appState.items;
-      const movements = appState.movements;
-
-      const totalUnits = items.reduce((acc, i) => acc + (Number(i.qty) || 0), 0);
-      const lowStockCount = items.filter(i => Number(i.qty) <= Number(i.minQty)).length;
+    function renderStats() {
+      const items = state.items || [];
+      const movements = state.movements || [];
       const todayStr = new Date().toISOString().slice(0, 10);
-      const movTodayCount = movements.filter(m => m.date && m.date.slice(0, 10) === todayStr).length;
+      const monthStr = new Date().toISOString().slice(0, 7);
 
-      document.getElementById('kpi-total-items').textContent = items.length;
-      document.getElementById('kpi-total-units').textContent = formatNumber(totalUnits);
-      document.getElementById('kpi-low-stock').textContent = lowStockCount;
-      document.getElementById('kpi-mov-today').textContent = movTodayCount;
+      const lowCount = items.filter(i => Number(i.qty) <= Number(i.min)).length;
+      const todayOut = movements.filter(m => m.type === 'SAIDA' && (m.date || '').startsWith(todayStr)).length;
+      const monthIn = movements.filter(m => m.type === 'ENTRADA' && (m.date || '').startsWith(monthStr)).length;
+
+      document.getElementById('stat-total-items').textContent = items.length;
+      document.getElementById('stat-low-items').textContent = lowCount;
+      document.getElementById('stat-today-out').textContent = todayOut;
+      document.getElementById('stat-month-in').textContent = monthIn;
     }
 
-    window.renderStockTable = function() {
-      const search = document.getElementById('search-stock').value.toLowerCase().trim();
-      const catFilter = document.getElementById('filter-category').value;
-      const onlyLow = document.getElementById('filter-only-low').checked;
-      const isGestor = currentSession.role === 'gestor';
-
-      let items = getSortedItems();
-
-      if (search) {
-        items = items.filter(i => i.name.toLowerCase().includes(search) || i.category.toLowerCase().includes(search));
-      }
-      if (catFilter !== 'ALL') {
-        items = items.filter(i => i.category === catFilter);
-      }
-      if (onlyLow) {
-        items = items.filter(i => Number(i.qty) <= Number(i.minQty));
-      }
-
-      document.getElementById('stock-count-label').textContent = `${items.length} ${items.length === 1 ? 'item' : 'itens'}`;
-
+    function renderStockTable() {
       const tbody = document.getElementById('stock-table-body');
       const emptyState = document.getElementById('empty-stock-state');
+      const search = (document.getElementById('search-stock').value || '').toLowerCase().trim();
+      const catFilter = document.getElementById('filter-category').value;
 
-      if (items.length === 0) {
+      const filtered = (state.items || []).filter(item => {
+        const matchName = item.name.toLowerCase().includes(search);
+        const matchCat = catFilter === 'ALL' || item.category === catFilter;
+        return matchName && matchCat;
+      });
+
+      if (filtered.length === 0) {
         tbody.innerHTML = '';
         emptyState.classList.remove('hidden');
-        renderIcons();
         return;
       }
 
       emptyState.classList.add('hidden');
-
-      tbody.innerHTML = items.map(item => {
-        const qty = Number(item.qty);
-        const minQty = Number(item.minQty);
+      tbody.innerHTML = filtered.map(item => {
+        const qty = Number(item.qty) || 0;
+        const min = Number(item.min) || 0;
         const isZero = qty <= 0;
-        const isLow = qty <= minQty;
+        const isLow = qty > 0 && qty <= min;
 
-        // Level Progress Bar
-        const targetRef = minQty > 0 ? minQty * 2.5 : Math.max(qty, 10);
-        const pct = Math.min(100, Math.max(0, Math.round((qty / targetRef) * 100)));
-        const barColor = isZero ? 'bg-red-500' : isLow ? 'bg-amber-500' : 'bg-green-500';
-
-        let statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800"><i data-lucide="check" class="w-3.5 h-3.5"></i> OK</span>`;
-        if (isZero) {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700"><i data-lucide="ban" class="w-3.5 h-3.5"></i> Zerado</span>`;
-        } else if (isLow) {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-yellow-100 text-amber-800"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Baixo</span>`;
-        }
-
-        const totalEquiv = getTotalEquivalentText(qty, item.measure, true);
-        const isUnitItem = String(item.measure || '').trim().toLowerCase() === '1 un';
-        const balanceDisplay = isUnitItem
-          ? `<span class="font-display font-extrabold text-base ${isZero ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-slate-800'}">${formatNumber(qty)}</span> <span class="text-xs font-bold text-slate-500">${qty === 1 ? 'unidade' : 'unidades'}</span>`
-          : `<span class="font-display font-extrabold text-base ${isZero ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-slate-800'}">${formatNumber(qty)} un</span>
-             <span class="block text-xs font-bold ${isZero ? 'text-red-500' : isLow ? 'text-amber-600' : 'text-green-600'}">• ${totalEquiv}</span>`;
-
-        const gestorButtons = isGestor ? `
-          <button type="button" onclick="openEditModal('${item.id}')" title="Editar alimento"
-            class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition inline-flex items-center gap-1">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar
-          </button>
-          <button type="button" onclick="openQuickEntry('${item.id}')" title="Registrar entrada"
-            class="px-3 py-2 rounded-xl bg-green-50 hover:bg-green-100 text-green-700 font-bold text-xs transition inline-flex items-center gap-1">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Entrada
-          </button>
-        ` : '';
+        const badge = isZero
+          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Esgotado</span>'
+          : isLow
+          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Estoque Baixo</span>'
+          : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Normal</span>';
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3.5 px-6">
-              <div class="font-bold text-slate-800">${item.name}</div>
-              <span class="inline-block mt-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold ${getCategoryBadge(item.category)}">
-                ${item.category}
-              </span>
+            <td class="py-3.5 px-3">
+              <div class="font-bold text-slate-800">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-slate-400">Medida base: ${escapeHtml(item.unit)} • Alerta: ${formatNumber(min)} un</div>
             </td>
-            <td class="py-3.5 px-4">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
-                ${item.measure}
-              </span>
+            <td class="py-3.5 px-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">${escapeHtml(item.category)}</span>
             </td>
-            <td class="py-3.5 px-4">
-              ${balanceDisplay}
+            <td class="py-3.5 px-3 font-extrabold text-slate-900">
+              ${formatNumber(qty)} <span class="text-xs font-semibold text-slate-500">un</span>
             </td>
-            <td class="py-3.5 px-4 hidden md:table-cell w-36">
-              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div class="${barColor} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
-              <span class="text-[10px] font-semibold text-slate-400 mt-1 block">Mín: ${formatNumber(minQty)} un</span>
+            <td class="py-3.5 px-3 font-bold text-emerald-800">
+              ${getEquivalentLabel(qty, item.unit)}
             </td>
-            <td class="py-3.5 px-4 text-center">${statusBadge}</td>
-            <td class="py-3.5 px-6 text-right space-x-1 whitespace-nowrap no-print">
-              <button type="button" onclick="openQuickConsume('${item.id}')" title="Registrar uso deste alimento"
-                class="px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold text-xs transition inline-flex items-center gap-1">
-                <i data-lucide="utensils" class="w-3.5 h-3.5"></i> Usar
+            <td class="py-3.5 px-3">${badge}</td>
+            <td class="py-3.5 px-3 text-right no-print">
+              <button type="button" onclick="openEditModal('${item.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 text-xs font-bold transition">
+                Editar
               </button>
-              ${gestorButtons}
             </td>
           </tr>
         `;
       }).join('');
+    }
 
-      renderIcons();
-    };
+    function renderSelectOptions() {
+      const items = [...(state.items || [])].sort((a, b) => a.name.localeCompare(b.name));
+      const consumoSel = document.getElementById('consumo-item');
+      const entradaSel = document.getElementById('entrada-item');
 
-    window.openQuickConsume = function(itemId) {
-      window.switchTab('consumo');
-      document.getElementById('consumo-item-select').value = itemId;
-      window.updateConsumoPreview();
-      document.getElementById('consumo-qty').focus();
-    };
+      const prevConsumo = consumoSel.value;
+      const prevEntrada = entradaSel.value;
 
-    window.openQuickEntry = function(itemId) {
-      window.switchTab('gestao');
-      document.getElementById('entrada-item-select').value = itemId;
-      window.updateEntradaPreview();
-      document.getElementById('entrada-qty').focus();
-    };
+      consumoSel.innerHTML = '<option value="">Selecione o alimento...</option>' + items.map(item =>
+        `<option value="${item.id}">${escapeHtml(item.name)} (${escapeHtml(item.unit)})</option>`
+      ).join('');
 
-    // Edit Modal Logic (Fiscal / Gestor)
+      entradaSel.innerHTML = '<option value="">Selecione o alimento cadastrado...</option>' + items.map(item =>
+        `<option value="${item.id}">${escapeHtml(item.name)} — Atual: ${formatNumber(item.qty)} un</option>`
+      ).join('');
+
+      if (prevConsumo) consumoSel.value = prevConsumo;
+      if (prevEntrada) entradaSel.value = prevEntrada;
+    }
+
+    function renderRecentKitchen() {
+      const container = document.getElementById('recent-kitchen-list');
+      const saidas = (state.movements || []).filter(m => m.type === 'SAIDA').slice(0, 12);
+
+      if (saidas.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Nenhum consumo registrado recentemente.</p>';
+        return;
+      }
+
+      container.innerHTML = saidas.map(m => {
+        const dt = formatDateTime(m.date);
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-slate-800">${escapeHtml(m.itemName)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold">${escapeHtml(m.meal || 'Lanche')}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">${dt}${m.note ? ' • ' + escapeHtml(m.note) : ''}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold text-orange-600">-${formatNumber(m.qty)} un</div>
+              <div class="text-[11px] text-slate-500">${getEquivalentLabel(m.qty, m.unit || '1 un')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('history-table-body');
+      const typeFilter = document.getElementById('filter-mov-type').value;
+      const mealFilter = document.getElementById('filter-mov-meal').value;
+
+      const filtered = (state.movements || []).filter(m => {
+        const matchType = typeFilter === 'ALL' || m.type === typeFilter;
+        const matchMeal = mealFilter === 'ALL' || m.meal === mealFilter;
+        return matchType && matchMeal;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Nenhuma movimentação encontrada para os filtros selecionados.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(m => {
+        const typeBadge = m.type === 'ENTRADA'
+          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Entrada (+)</span>'
+          : m.type === 'SAIDA'
+          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Consumo (-)</span>'
+          : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Ajuste</span>';
+
+        const qtySign = m.type === 'ENTRADA' ? '+' : m.type === 'SAIDA' ? '-' : '';
+        const qtyColor = m.type === 'ENTRADA' ? 'text-emerald-700' : m.type === 'SAIDA' ? 'text-orange-600' : 'text-slate-700';
+        const details = [m.meal, m.note].filter(Boolean).join(' • ') || '—';
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${formatDateTime(m.date)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${typeBadge}</td>
+            <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(m.itemName)}</td>
+            <td class="py-3 px-3 font-extrabold ${qtyColor} whitespace-nowrap">${qtySign}${formatNumber(m.qty)} un <span class="text-[11px] font-normal text-slate-400">(${getEquivalentLabel(m.qty, m.unit || '1 un')})</span></td>
+            <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(details)}</td>
+            <td class="py-3 px-3 text-xs font-semibold text-slate-500 whitespace-nowrap">${escapeHtml(m.role || 'Sistema')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderConfigInputs() {
+      document.getElementById('cfg-pwd-merendeira').value = state.passwords.merendeira || '';
+      document.getElementById('cfg-pwd-gestor').value = state.passwords.gestor || '';
+    }
+
+    // INTERAÇÕES DO FORMULÁRIO DE CONSUMO (MERENDEIRA)
+    function updateConsumoPreview() {
+      const itemId = document.getElementById('consumo-item').value;
+      const qty = parseFloat(document.getElementById('consumo-qty').value);
+      const preview = document.getElementById('consumo-preview');
+      const item = (state.items || []).find(i => i.id === itemId);
+
+      if (!item || isNaN(qty) || qty <= 0) {
+        preview.classList.add('hidden');
+        return;
+      }
+
+      preview.classList.remove('hidden');
+      preview.textContent = `Você está registrando o uso de ${formatNumber(qty)} un (${getEquivalentLabel(qty, item.unit)}) de ${item.name}.`;
+    }
+
+    document.getElementById('consumo-item').addEventListener('change', updateConsumoPreview);
+    document.getElementById('consumo-qty').addEventListener('input', updateConsumoPreview);
+
+    document.querySelectorAll('.quick-out-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inc = parseFloat(btn.dataset.quickOut);
+        const input = document.getElementById('consumo-qty');
+        const current = parseFloat(input.value) || 0;
+        input.value = Number((current + inc).toFixed(2));
+        updateConsumoPreview();
+      });
+    });
+
+    document.getElementById('clear-out-qty').addEventListener('click', () => {
+      document.getElementById('consumo-qty').value = '';
+      updateConsumoPreview();
+    });
+
+    document.getElementById('form-consumo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const itemId = document.getElementById('consumo-item').value;
+      const qty = parseFloat(document.getElementById('consumo-qty').value);
+      const meal = document.querySelector('input[name="consumo-meal"]:checked').value;
+      const note = document.getElementById('consumo-note').value.trim();
+
+      const item = (state.items || []).find(i => i.id === itemId);
+      if (!item || isNaN(qty) || qty <= 0) return;
+
+      if (qty > Number(item.qty)) {
+        showToast('Quantidade maior que o saldo disponível em estoque. Avise a fiscal.', 'error');
+        return;
+      }
+
+      item.qty = Number((Number(item.qty) - qty).toFixed(2));
+      state.movements.unshift({
+        id: 'mov_' + Date.now(),
+        type: 'SAIDA',
+        itemId: item.id,
+        itemName: item.name,
+        unit: item.unit,
+        qty,
+        meal,
+        note,
+        role: currentRole === 'gestor' ? 'Fiscal / Gestor' : 'Merendeira',
+        date: new Date().toISOString()
+      });
+
+      document.getElementById('consumo-qty').value = '';
+      document.getElementById('consumo-note').value = '';
+      updateConsumoPreview();
+      renderAll();
+      await persistState();
+      showToast(`Uso de ${item.name} (${meal}) registrado!`);
+    });
+
+    // INTERAÇÕES DE ENTRADA E CADASTRO (GESTOR)
+    function updateEntradaPreview() {
+      const itemId = document.getElementById('entrada-item').value;
+      const qty = parseFloat(document.getElementById('entrada-qty').value);
+      const preview = document.getElementById('entrada-preview');
+      const item = (state.items || []).find(i => i.id === itemId);
+
+      if (!item || isNaN(qty) || qty <= 0) {
+        preview.classList.add('hidden');
+        return;
+      }
+
+      const newTotal = Number(item.qty) + qty;
+      preview.classList.remove('hidden');
+      preview.textContent = `Entrada de ${formatNumber(qty)} un (${getEquivalentLabel(qty, item.unit)}). Novo saldo será ${formatNumber(newTotal)} un (${getEquivalentLabel(newTotal, item.unit)}).`;
+    }
+
+    document.getElementById('entrada-item').addEventListener('change', updateEntradaPreview);
+    document.getElementById('entrada-qty').addEventListener('input', updateEntradaPreview);
+
+    document.getElementById('form-entrada').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const itemId = document.getElementById('entrada-item').value;
+      const qty = parseFloat(document.getElementById('entrada-qty').value);
+      const note = document.getElementById('entrada-note').value.trim();
+
+      const item = (state.items || []).find(i => i.id === itemId);
+      if (!item || isNaN(qty) || qty <= 0) return;
+
+      item.qty = Number((Number(item.qty) + qty).toFixed(2));
+      state.movements.unshift({
+        id: 'mov_' + Date.now(),
+        type: 'ENTRADA',
+        itemId: item.id,
+        itemName: item.name,
+        unit: item.unit,
+        qty,
+        meal: '',
+        note,
+        role: 'Fiscal / Gestor',
+        date: new Date().toISOString()
+      });
+
+      document.getElementById('entrada-qty').value = '';
+      document.getElementById('entrada-note').value = '';
+      updateEntradaPreview();
+      renderAll();
+      await persistState();
+      showToast(`Entrada de ${formatNumber(qty)} un de ${item.name} lançada!`);
+    });
+
+    document.querySelectorAll('.unit-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('novo-unidade').value = btn.dataset.unitPreset;
+      });
+    });
+
+    document.getElementById('form-novo-alimento').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('novo-nome').value.trim();
+      const category = document.getElementById('novo-categoria').value;
+      const unit = document.getElementById('novo-unidade').value;
+      const qty = parseFloat(document.getElementById('novo-qtd').value) || 0;
+      const min = parseFloat(document.getElementById('novo-min').value) || 0;
+
+      if (!name) return;
+
+      const newItem = {
+        id: 'item_' + Date.now(),
+        name,
+        category,
+        unit,
+        qty: Number(qty.toFixed(2)),
+        min: Number(min.toFixed(2))
+      };
+
+      state.items.push(newItem);
+
+      if (qty > 0) {
+        state.movements.unshift({
+          id: 'mov_' + Date.now(),
+          type: 'ENTRADA',
+          itemId: newItem.id,
+          itemName: newItem.name,
+          unit: newItem.unit,
+          qty,
+          meal: '',
+          note: 'Saldo inicial no cadastro',
+          role: 'Fiscal / Gestor',
+          date: new Date().toISOString()
+        });
+      }
+
+      document.getElementById('form-novo-alimento').reset();
+      document.getElementById('novo-qtd').value = '0';
+      document.getElementById('novo-min').value = '5';
+      renderAll();
+      await persistState();
+      showToast(`"${name}" cadastrado no catálogo!`);
+    });
+
+    // MODAL DE EDIÇÃO DE ALIMENTO
     window.openEditModal = function(itemId) {
-      if (currentSession.role !== 'gestor') return;
-      const item = appState.items.find(i => i.id === itemId);
+      const item = (state.items || []).find(i => i.id === itemId);
       if (!item) return;
 
       document.getElementById('edit-item-id').value = item.id;
       document.getElementById('edit-item-name').value = item.name;
       document.getElementById('edit-item-category').value = item.category;
-      document.getElementById('edit-item-measure').value = item.measure;
+      document.getElementById('edit-item-unit').value = item.unit;
       document.getElementById('edit-item-qty').value = item.qty;
-      document.getElementById('edit-item-min').value = item.minQty;
-      window.updateEditModalPreview();
+      document.getElementById('edit-item-min').value = item.min;
 
-      const modal = document.getElementById('edit-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      renderIcons();
+      document.getElementById('edit-modal').classList.remove('hidden');
     };
 
-    window.closeEditModal = function() {
-      const modal = document.getElementById('edit-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    };
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
 
-    window.updateEditModalPreview = function() {
-      const measure = document.getElementById('edit-item-measure').value.trim();
-      const qty = parseFloat(document.getElementById('edit-item-qty').value) || 0;
-      document.getElementById('edit-item-preview').innerHTML =
-        `Saldo editado: <strong>${formatQtyWithEquiv(qty, measure, true)}</strong>`;
-    };
+    document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+    document.getElementById('btn-cancel-edit').addEventListener('click', closeEditModal);
 
-    document.getElementById('form-edit-item').addEventListener('submit', async function(e) {
+    document.getElementById('form-edit-item').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (currentSession.role !== 'gestor') return;
-
       const id = document.getElementById('edit-item-id').value;
-      const item = appState.items.find(i => i.id === id);
+      const item = (state.items || []).find(i => i.id === id);
       if (!item) return;
 
-      const newName = document.getElementById('edit-item-name').value.trim();
-      const newCategory = document.getElementById('edit-item-category').value;
-      const newMeasure = document.getElementById('edit-item-measure').value.trim() || '1 un';
-      const newQty = parseFloat(document.getElementById('edit-item-qty').value);
-      const newMin = parseFloat(document.getElementById('edit-item-min').value);
-
-      if (!newName || isNaN(newQty) || newQty < 0 || isNaN(newMin) || newMin < 0) {
-        showToast('Preencha todos os campos corretamente.', 'error');
-        return;
-      }
-
       const oldQty = Number(item.qty);
-      const oldName = item.name;
+      const newQty = Number((parseFloat(document.getElementById('edit-item-qty').value) || 0).toFixed(2));
 
-      item.name = newName;
-      item.category = newCategory;
-      item.measure = newMeasure;
-      item.qty = Number(newQty.toFixed(4));
-      item.minQty = Number(newMin.toFixed(4));
+      item.name = document.getElementById('edit-item-name').value.trim();
+      item.category = document.getElementById('edit-item-category').value;
+      item.unit = document.getElementById('edit-item-unit').value;
+      item.qty = newQty;
+      item.min = Number((parseFloat(document.getElementById('edit-item-min').value) || 0).toFixed(2));
 
-      await cloudSaveItem(item);
-
-      // Log an adjustment movement if quantity or name changed
-      if (oldQty !== item.qty || oldName !== item.name) {
-        const mov = {
-          id: 'mov-' + Date.now(),
-          date: new Date().toISOString(),
+      if (oldQty !== newQty) {
+        state.movements.unshift({
+          id: 'mov_' + Date.now(),
           type: 'AJUSTE',
           itemId: item.id,
           itemName: item.name,
-          measure: item.measure,
-          qty: item.qty,
-          detail: `Edição manual • Anterior: ${formatNumber(oldQty)} un → Novo: ${formatNumber(item.qty)} un`,
-          role: 'Fiscal / Gestor'
-        };
-        appState.movements.unshift(mov);
-        await cloudAddMovement(mov);
+          unit: item.unit,
+          qty: newQty,
+          meal: '',
+          note: `Saldo ajustado manualmente de ${formatNumber(oldQty)} para ${formatNumber(newQty)} un`,
+          role: 'Fiscal / Gestor',
+          date: new Date().toISOString()
+        });
       }
 
-      window.closeEditModal();
-      refreshAllViews();
-      showToast(`"${item.name}" atualizado com sucesso!`, 'success');
+      closeEditModal();
+      renderAll();
+      await persistState();
+      showToast('Alimento atualizado com sucesso!');
     });
 
-    window.deleteItemFromModal = function() {
-      if (currentSession.role !== 'gestor') return;
+    document.getElementById('btn-delete-item').addEventListener('click', async () => {
       const id = document.getElementById('edit-item-id').value;
-      const item = appState.items.find(i => i.id === id);
+      const item = (state.items || []).find(i => i.id === id);
       if (!item) return;
 
-      window.closeEditModal();
-      openConfirmModal({
-        title: 'Excluir Alimento',
-        subtitle: item.name,
-        message: `Deseja realmente excluir "${item.name}" do estoque? Essa ação sincronizará em todos os dispositivos.`,
-        confirmText: 'Excluir',
-        onConfirm: async () => {
-          appState.items = appState.items.filter(i => i.id !== id);
-          await cloudDeleteItem(id);
-          refreshAllViews();
-          showToast(`"${item.name}" excluído com sucesso.`, 'info');
-        }
+      if (!confirm(`Tem certeza que deseja excluir "${item.name}" do estoque?`)) return;
+
+      state.items = state.items.filter(i => i.id !== id);
+      closeEditModal();
+      renderAll();
+      await persistState();
+      showToast('Item removido do catálogo.', 'warn');
+    });
+
+    // FILTROS E EXPORTAÇÃO
+    document.getElementById('search-stock').addEventListener('input', renderStockTable);
+    document.getElementById('filter-category').addEventListener('change', renderStockTable);
+    document.getElementById('filter-mov-type').addEventListener('change', renderHistoryTable);
+    document.getElementById('filter-mov-meal').addEventListener('change', renderHistoryTable);
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [['Data/Hora', 'Tipo', 'Alimento', 'Quantidade (un)', 'Medida Base', 'Refeicao', 'Observacao', 'Perfil']];
+      (state.movements || []).forEach(m => {
+        rows.push([
+          formatDateTime(m.date),
+          m.type,
+          m.itemName,
+          formatNumber(m.qty),
+          m.unit || '',
+          m.meal || '',
+          (m.note || '').replace(/;/g, ','),
+          m.role || ''
+        ]);
       });
-    };
-
-    // =========================================================================
-    // SELECTS & REAL-TIME PREVIEWS
-    // =========================================================================
-    function populateItemSelects() {
-      const items = getSortedItems();
-      const consumoSelect = document.getElementById('consumo-item-select');
-      const entradaSelect = document.getElementById('entrada-item-select');
-
-      const consumoOptions = items.length > 0
-        ? items.map(i => `<option value="${i.id}">${i.name} — Disponível: ${formatNumber(i.qty)} un</option>`).join('')
-        : '<option value="">Nenhum alimento cadastrado</option>';
-
-      const entradaOptions = items.length > 0
-        ? items.map(i => `<option value="${i.id}">${i.name} — Atual: ${formatNumber(i.qty)} un</option>`).join('')
-        : '<option value="">Nenhum alimento cadastrado</option>';
-
-      const prevC = consumoSelect.value;
-      consumoSelect.innerHTML = consumoOptions;
-      if (items.some(i => i.id === prevC)) consumoSelect.value = prevC;
-      window.updateConsumoPreview();
-
-      if (entradaSelect) {
-        const prevE = entradaSelect.value;
-        entradaSelect.innerHTML = entradaOptions;
-        if (items.some(i => i.id === prevE)) entradaSelect.value = prevE;
-        window.updateEntradaPreview();
-      }
-    }
-
-    window.addConsumoQuick = function(delta) {
-      const input = document.getElementById('consumo-qty');
-      const current = parseFloat(input.value) || 0;
-      input.value = Number((current + delta).toFixed(3));
-      window.updateConsumoPreview();
-    };
-
-    window.updateConsumoPreview = function() {
-      const box = document.getElementById('consumo-preview-box');
-      const id = document.getElementById('consumo-item-select').value;
-      const item = appState.items.find(i => i.id === id);
-      const used = parseFloat(document.getElementById('consumo-qty').value);
-
-      if (!item) {
-        box.className = 'mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-500';
-        box.textContent = 'Nenhum alimento disponível no estoque.';
-        return;
-      }
-
-      if (isNaN(used) || used <= 0) {
-        box.className = 'mt-3 p-3.5 rounded-2xl bg-green-50 border border-green-200 text-xs font-semibold text-green-900';
-        box.innerHTML = `Saldo atual na dispensa: <strong>${formatQtyWithEquiv(item.qty, item.measure, true)}</strong>`;
-        return;
-      }
-
-      const remaining = Number((Number(item.qty) - used).toFixed(4));
-      if (remaining < 0) {
-        box.className = 'mt-3 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs font-bold text-red-700';
-        box.innerHTML = `Saldo insuficiente! Disponível: ${formatNumber(item.qty)} un.`;
-      } else {
-        box.className = 'mt-3 p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-xs font-bold text-orange-950';
-        box.innerHTML = `Restará após o uso: <span class="text-orange-700">${formatQtyWithEquiv(remaining, item.measure, false)}</span>`;
-      }
-    };
-
-    window.updateEntradaPreview = function() {
-      const box = document.getElementById('entrada-preview-box');
-      const id = document.getElementById('entrada-item-select').value;
-      const item = appState.items.find(i => i.id === id);
-      const added = parseFloat(document.getElementById('entrada-qty').value);
-
-      if (!item) {
-        box.textContent = 'Cadastre um alimento ao lado primeiro.';
-        return;
-      }
-
-      if (isNaN(added) || added <= 0) {
-        box.innerHTML = `Saldo atual: <strong>${formatQtyWithEquiv(item.qty, item.measure, true)}</strong>`;
-        return;
-      }
-
-      const nextBalance = Number((Number(item.qty) + added).toFixed(4));
-      box.innerHTML = `Novo saldo total: <span class="text-green-600 font-extrabold">${formatQtyWithEquiv(nextBalance, item.measure, true)}</span>`;
-    };
-
-    window.setMeasurePreset = function(measure, categoryHint = null) {
-      document.getElementById('new-item-measure').value = measure;
-      if (categoryHint) {
-        document.getElementById('new-item-category').value = categoryHint;
-      }
-      window.updateNewItemPreview();
-    };
-
-    window.updateNewItemPreview = function() {
-      const preview = document.getElementById('new-item-preview');
-      const measure = document.getElementById('new-item-measure').value.trim();
-      const qty = parseFloat(document.getElementById('new-item-initial').value) || 0;
-      preview.innerHTML = `Estoque inicial: <strong>${formatQtyWithEquiv(qty, measure, true)}</strong>`;
-    };
-
-    // =========================================================================
-    // FORM SUBMISSIONS (WITH CLOUD SYNC)
-    // =========================================================================
-    document.getElementById('form-consumo').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const id = document.getElementById('consumo-item-select').value;
-      const item = appState.items.find(i => i.id === id);
-      const qty = parseFloat(document.getElementById('consumo-qty').value);
-      const meal = document.getElementById('consumo-meal').value;
-      const note = document.getElementById('consumo-note').value.trim();
-
-      if (!item || isNaN(qty) || qty <= 0) {
-        showToast('Selecione um alimento e informe uma quantidade válida.', 'error');
-        return;
-      }
-
-      if (qty > Number(item.qty)) {
-        showToast(`Saldo insuficiente! Disponível: ${formatNumber(item.qty)} un.`, 'error');
-        return;
-      }
-
-      item.qty = Number((Number(item.qty) - qty).toFixed(4));
-
-      const detailParts = [meal];
-      const equivUsed = getTotalEquivalentText(qty, item.measure, false);
-      if (equivUsed) detailParts.push(`Equiv: ${equivUsed}`);
-      if (note) detailParts.push(note);
-
-      const mov = {
-        id: 'mov-' + Date.now(),
-        date: new Date().toISOString(),
-        type: 'SAIDA',
-        itemId: item.id,
-        itemName: item.name,
-        measure: item.measure,
-        qty,
-        detail: detailParts.join(' • '),
-        role: currentSession.role === 'gestor' ? 'Fiscal / Gestor' : 'Merendeira'
-      };
-
-      appState.movements.unshift(mov);
-      await cloudSaveItem(item);
-      await cloudAddMovement(mov);
-
-      document.getElementById('consumo-qty').value = '';
-      document.getElementById('consumo-note').value = '';
-      refreshAllViews();
-
-      showToast(`Baixa registrada: -${formatQtyWithEquiv(qty, item.measure, false)} de ${item.name}`, 'success');
-    });
-
-    document.getElementById('form-entrada').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      if (currentSession.role !== 'gestor') return;
-
-      const id = document.getElementById('entrada-item-select').value;
-      const item = appState.items.find(i => i.id === id);
-      const qty = parseFloat(document.getElementById('entrada-qty').value);
-      const supplier = document.getElementById('entrada-supplier').value.trim();
-
-      if (!item || isNaN(qty) || qty <= 0) {
-        showToast('Selecione um alimento e informe a quantidade recebida.', 'error');
-        return;
-      }
-
-      item.qty = Number((Number(item.qty) + qty).toFixed(4));
-
-      const detailParts = [];
-      const equivIn = getTotalEquivalentText(qty, item.measure, true);
-      if (equivIn) detailParts.push(equivIn);
-      if (supplier) detailParts.push(`Fornecedor/NF: ${supplier}`);
-      if (detailParts.length === 0) detailParts.push('Entrada no estoque');
-
-      const mov = {
-        id: 'mov-' + Date.now(),
-        date: new Date().toISOString(),
-        type: 'ENTRADA',
-        itemId: item.id,
-        itemName: item.name,
-        measure: item.measure,
-        qty,
-        detail: detailParts.join(' • '),
-        role: 'Fiscal / Gestor'
-      };
-
-      appState.movements.unshift(mov);
-      await cloudSaveItem(item);
-      await cloudAddMovement(mov);
-
-      document.getElementById('entrada-qty').value = '';
-      document.getElementById('entrada-supplier').value = '';
-      refreshAllViews();
-
-      showToast(`Entrada registrada: +${formatQtyWithEquiv(qty, item.measure, true)} de ${item.name}`, 'success');
-    });
-
-    document.getElementById('form-novo-alimento').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      if (currentSession.role !== 'gestor') return;
-
-      const name = document.getElementById('new-item-name').value.trim();
-      const category = document.getElementById('new-item-category').value;
-      const measure = document.getElementById('new-item-measure').value.trim() || '1 un';
-      const initialQty = parseFloat(document.getElementById('new-item-initial').value) || 0;
-      const minQty = parseFloat(document.getElementById('new-item-min').value) || 0;
-
-      if (!name) return;
-
-      const exists = appState.items.some(i => i.name.toLowerCase() === name.toLowerCase());
-      if (exists) {
-        showToast(`O alimento "${name}" já está cadastrado.`, 'warning');
-        return;
-      }
-
-      const newId = 'itm-' + Date.now();
-      const newItem = {
-        id: newId,
-        name,
-        category,
-        measure,
-        qty: initialQty,
-        minQty
-      };
-
-      appState.items.push(newItem);
-      await cloudSaveItem(newItem);
-
-      if (initialQty > 0) {
-        const mov = {
-          id: 'mov-' + (Date.now() + 1),
-          date: new Date().toISOString(),
-          type: 'ENTRADA',
-          itemId: newId,
-          itemName: name,
-          measure,
-          qty: initialQty,
-          detail: 'Estoque inicial cadastrado',
-          role: 'Fiscal / Gestor'
-        };
-        appState.movements.unshift(mov);
-        await cloudAddMovement(mov);
-      }
-
-      document.getElementById('new-item-name').value = '';
-      document.getElementById('new-item-initial').value = '0';
-      window.updateNewItemPreview();
-      refreshAllViews();
-
-      showToast(`"${name}" cadastrado e sincronizado!`, 'success');
-    });
-
-    // =========================================================================
-    // RECENT USAGE, HISTORY, CSV & PRINT
-    // =========================================================================
-    function renderRecentConsumo() {
-      const list = document.getElementById('recent-consumo-list');
-      const consumos = appState.movements
-        .filter(m => m.type === 'SAIDA')
-        .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .slice(0, 15);
-
-      if (consumos.length === 0) {
-        list.innerHTML = `
-          <div class="p-10 text-center text-slate-400">
-            <p class="text-sm font-medium">Nenhum uso registrado ainda na cozinha.</p>
-          </div>
-        `;
-        return;
-      }
-
-      list.innerHTML = consumos.map(m => `
-        <div class="p-4 sm:px-6 hover:bg-slate-50/70 transition flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-slate-800 text-sm">${m.itemName}</span>
-              <span class="text-[11px] font-semibold text-slate-400">${formatDateTime(m.date)}</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5 truncate">${m.detail}</p>
-          </div>
-          <span class="px-3 py-1 rounded-xl bg-orange-100 text-orange-800 font-display font-extrabold text-sm shrink-0">
-            -${formatNumber(m.qty)} un
-          </span>
-        </div>
-      `).join('');
-    }
-
-    function getFilteredMovements() {
-      const searchFilter = document.getElementById('report-search-filter').value.toLowerCase().trim();
-      const typeFilter = document.getElementById('report-type-filter').value;
-      const dateFrom = document.getElementById('report-date-from').value;
-      const dateTo = document.getElementById('report-date-to').value;
-
-      let movs = [...appState.movements].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-      if (searchFilter) {
-        movs = movs.filter(m => m.itemName.toLowerCase().includes(searchFilter) || (m.detail || '').toLowerCase().includes(searchFilter));
-      }
-      if (typeFilter !== 'ALL') movs = movs.filter(m => m.type === typeFilter);
-      if (dateFrom) movs = movs.filter(m => m.date.slice(0, 10) >= dateFrom);
-      if (dateTo) movs = movs.filter(m => m.date.slice(0, 10) <= dateTo);
-      return movs;
-    }
-
-    window.renderHistoryTable = function() {
-      const movs = getFilteredMovements();
-      const tbody = document.getElementById('history-table-body');
-      document.getElementById('history-count-badge').textContent = `${movs.length} ${movs.length === 1 ? 'registro' : 'registros'}`;
-
-      if (movs.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-10 text-center text-slate-400 text-sm">
-              Nenhuma movimentação encontrada para os filtros aplicados.
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = movs.map(m => {
-        let badge = '';
-        let qtyText = '';
-
-        if (m.type === 'ENTRADA') {
-          badge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800"><i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i> Entrada</span>`;
-          qtyText = `<span class="text-green-600 font-bold">+${formatQtyWithEquiv(m.qty, m.measure, false)}</span>`;
-        } else if (m.type === 'SAIDA') {
-          badge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Saída</span>`;
-          qtyText = `<span class="text-orange-700 font-bold">-${formatQtyWithEquiv(m.qty, m.measure, false)}</span>`;
-        } else {
-          badge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-yellow-100 text-amber-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Ajuste</span>`;
-          qtyText = `<span class="text-amber-700 font-bold">${formatQtyWithEquiv(m.qty, m.measure, false)}</span>`;
-        }
-
-        return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3.5 px-6 text-xs font-medium text-slate-600 whitespace-nowrap">${formatDateTime(m.date)}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
-            <td class="py-3.5 px-4 font-bold text-slate-800">${m.itemName}</td>
-            <td class="py-3.5 px-4 text-right font-display text-sm whitespace-nowrap">${qtyText}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-600">${m.detail}</td>
-            <td class="py-3.5 px-6 text-xs font-semibold text-slate-500 whitespace-nowrap">${m.role}</td>
-          </tr>
-        `;
-      }).join('');
-
-      renderIcons();
-    };
-
-    window.clearReportFilters = function() {
-      document.getElementById('report-search-filter').value = '';
-      document.getElementById('report-type-filter').value = 'ALL';
-      document.getElementById('report-date-from').value = '';
-      document.getElementById('report-date-to').value = '';
-      window.renderHistoryTable();
-    };
-
-    window.exportCSV = function() {
-      const movs = getFilteredMovements();
-      if (movs.length === 0) {
-        showToast('Não há registros para exportar.', 'warning');
-        return;
-      }
-
-      const headers = ['Data/Hora', 'Unidade', 'Tipo', 'Alimento', 'Medida Base', 'Quantidade (un)', 'Total Equivalente', 'Detalhes', 'Perfil'];
-      const rows = movs.map(m => [
-        `"${formatDateTime(m.date)}"`,
-        `"IFMS - Campus Coxim"`,
-        `"${m.type}"`,
-        `"${m.itemName.replace(/"/g, '""')}"`,
-        `"${m.measure || ''}"`,
-        `"${String(m.qty).replace('.', ',')}"`,
-        `"${getTotalEquivalentText(m.qty, m.measure, false)}"`,
-        `"${(m.detail || '').replace(/"/g, '""')}"`,
-        `"${m.role}"`
-      ]);
-
-      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const csv = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'merendacontrol_ifms_coxim.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `merenda_ifms_coxim_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
       URL.revokeObjectURL(url);
-
-      showToast('Relatório CSV exportado!', 'success');
-    };
-
-    window.printReport = function() {
-      document.getElementById('print-meta-info').textContent =
-        `Unidade: IFMS - Campus Coxim • Emitido em: ${formatDateTime(new Date().toISOString())}`;
-      window.print();
-    };
-
-    // =========================================================================
-    // PASSWORDS & RESET DATA (GESTOR)
-    // =========================================================================
-    function renderConfigTab() {
-      document.getElementById('config-pass-cozinha').value = appState.passwords.cozinha;
-      document.getElementById('config-pass-gestor').value = appState.passwords.gestor;
-    }
-
-    document.getElementById('form-passwords').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      if (currentSession.role !== 'gestor') return;
-
-      const passCozinha = document.getElementById('config-pass-cozinha').value.trim();
-      const passGestor = document.getElementById('config-pass-gestor').value.trim();
-
-      if (passCozinha.length < 4 || passGestor.length < 4) {
-        showToast('As senhas devem ter no mínimo 4 caracteres.', 'warning');
-        return;
-      }
-
-      if (passCozinha === passGestor) {
-        showToast('Use senhas diferentes para Merendeira e Fiscal/Gestor.', 'warning');
-        return;
-      }
-
-      appState.passwords.cozinha = passCozinha;
-      appState.passwords.gestor = passGestor;
-      await cloudSavePasswords(appState.passwords);
-      showToast('Senhas atualizadas e sincronizadas na nuvem!', 'success');
     });
 
-    window.confirmClearAllData = function() {
-      openConfirmModal({
-        title: 'Zerar Estoque / Limpar Dados',
-        subtitle: 'Atenção: Ação Sincronizada na Nuvem',
-        message: 'Isso apagará todos os alimentos cadastrados e o histórico de movimentações para que você comece o cadastro oficial do zero. As senhas serão mantidas.',
-        confirmText: 'Zerar Tudo',
-        onConfirm: async () => {
-          await cloudReplaceAllData([], []);
-          appState.items = [];
-          appState.movements = [];
-          saveLocalFallback();
-          refreshAllViews();
-          showToast('Estoque zerado! Sistema pronto para começar do zero.', 'warning');
-        }
-      });
-    };
+    // CONFIGURAÇÕES E RESET
+    document.getElementById('form-passwords').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwdMer = document.getElementById('cfg-pwd-merendeira').value.trim();
+      const pwdGes = document.getElementById('cfg-pwd-gestor').value.trim();
+      if (!pwdMer || !pwdGes) return;
 
-    window.confirmResetDemoData = function() {
-      openConfirmModal({
-        title: 'Restaurar Dados de Demonstração',
-        subtitle: 'Reiniciar exemplos',
-        message: 'Isso substituirá os dados atuais pelos alimentos de demonstração do IFMS - Campus Coxim.',
-        confirmText: 'Restaurar',
-        onConfirm: async () => {
-          const seed = getSeedData();
-          await cloudReplaceAllData(seed.items, seed.movements);
-          appState.items = seed.items;
-          appState.movements = seed.movements;
-          saveLocalFallback();
-          refreshAllViews();
-          showToast('Dados de demonstração restaurados!', 'success');
-        }
-      });
-    };
+      state.passwords.merendeira = pwdMer;
+      state.passwords.gestor = pwdGes;
+      await persistState();
+      showToast('Senhas atualizadas e sincronizadas na nuvem!');
+    });
 
-    // Boot Application
-    initLoginScreen();
-    window.updateNewItemPreview();
-    renderIcons();
-    initCloudSync();
+    document.getElementById('btn-reset-all').addEventListener('click', async () => {
+      if (!confirm('ATENÇÃO: Isso vai apagar todos os alimentos e históricos cadastrados no IFMS - Campus Coxim. Deseja continuar?')) return;
+      state.items = [];
+      state.movements = [];
+      renderAll();
+      await persistState();
+      showToast('Banco zerado! Pronto para cadastrar os itens reais.', 'warn');
+    });
+
+    function formatDateTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // INICIALIZAR
+    initCloud();
   </script>
 </body>
 </html>
